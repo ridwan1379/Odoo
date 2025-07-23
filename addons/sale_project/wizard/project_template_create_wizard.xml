@@ -19,4 +19,26 @@
         </field>
     </record>
 
+    <record id="sale_project_view_form_simplified_template" model="ir.ui.view">
+        <field name="name">sale.project.create.wizard.form</field>
+        <field name="model">project.template.create.wizard</field>
+        <field name="inherit_id" ref="project.project_project_view_form_simplified_template"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <field name="date_start" position="replace"/>
+            <field name="role_to_users_ids" position="replace"/>
+            <field name="partner_id" position="replace"/>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <label for="template_id" string="Project Template" class="pe-5"/>
+                <div class="d-inline">
+                    <field name="template_id" placeholder="New project" domain="[('is_template', '=', True)]" context="{'default_is_template': True}"/>
+                </div>
+                <div class="row o_settings_container"/>
+            </xpath>
+            <xpath expr="//form/footer/button[@name='create_project_from_template']" position="attributes">
+                <attribute name="name">action_create_project_from_so</attribute>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

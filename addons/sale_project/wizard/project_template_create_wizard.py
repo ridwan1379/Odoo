@@ -12,3 +12,15 @@ class ProjectTemplateCreateWizard(models.TransientModel):
         if self.allow_billable:
             res.append("partner_id")
         return res
+
+    def _create_project_vals(self):
+        return {'name': self.name}
+
+    def action_create_project_from_so(self):
+        self.ensure_one()
+        project_vals = self._create_project_vals()
+        if self.template_id:
+            project = self.template_id.action_create_from_template(values=project_vals)
+        else:
+            project = self.env['project.project'].create(project_vals)
+        return project.action_view_tasks()

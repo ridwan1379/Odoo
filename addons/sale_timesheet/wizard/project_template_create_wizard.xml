@@ -1,0 +1,16 @@
+<odoo>
+
+    <record id="sale_project_view_form_simplified_template" model="ir.ui.view">
+        <field name="name">sale.project.create.wizard.form.inherit.sale.timesheet</field>
+        <field name="model">project.template.create.wizard</field>
+        <field name="inherit_id" ref="sale_project.sale_project_view_form_simplified_template"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_settings_container')]" position="inside">
+                <setting string="Timesheets" help="Log time on tasks">
+                    <field name="allow_timesheets"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1485,3 +1485,68 @@ class TestSaleProject(TestSaleProjectCommon):
         sale_order.action_confirm()
         self.assertEqual(sale_order.project_ids[0].company_id, self.project_template.company_id)
         self.assertEqual(sale_order.project_ids[0].account_id.company_id, partner.company_id)
+
+    def test_project_creation_with_and_without_template(self):
+        """
+        Test creating a project from a sale order, both with and without using a project template.
+        Steps:
+        ------
+        1. Create a project template with one task.
+
+        Flow 1: Project creation without template
+        -----------------------------------------
+        2. Create a sale order and confirm it.
+        3. Open the create project wizard without selecting any template.
+        4. Create the project.
+        5. Assert:
+            - The project has no tasks.
+            - The project is linked to the sale order.
+
+        Flow 2: Project creation with template
+        --------------------------------------
+        6. Create a new sale order and confirm it.
+        7. Open the create project wizard and select the template.
+        8. Create the project.
+        9. Assert:
+            - The project has one task (copied from template).
+            - The project is linked to the sale order.
+        """
+        template_project = self.env['project.project'].create({
+            'name': 'Template Project',
+            'is_template': True,
+            'task_ids': [Command.create({'name': 'Task 1'})],
+        })
+        sale_order_1 = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [Command.create({'product_id': self.product_consumable.id})],
+        })
+        sale_order_1.action_confirm()
+        action_1 = sale_order_1.action_create_project()
+        view_id = self.env.ref('sale_project.sale_project_view_form_simplified_template').id
+        with Form(self.env[action_1['res_model']].with_context(action_1['context']), view=view_id) as wizard:
+            wizard.name = "Project Without Template"
+            project_action_1 = wizard.save().action_create_project_from_so()
+        project_1 = self.env['project.project'].browse(project_action_1['context']['default_project_id'])
+        self.assertFalse(project_1.task_ids, "Project should not have tasks when created without template.")
+        self.assertEqual(
+            project_1.reinvoiced_sale_order_id,
+            sale_order_1,
+            "Project should be linked to the sale order."
+        )
+        sale_order_2 = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [Command.create({'product_id': self.product_consumable.id})],
+        })
+        sale_order_2.action_confirm()
+        action_2 = sale_order_2.action_create_project()
+        with Form(self.env[action_2['res_model']].with_context(action_2['context']), view=view_id) as wizard:
+            wizard.name = "Project From Template"
+            wizard.template_id = template_project
+            project_action_2 = wizard.save().action_create_project_from_so()
+        project_2 = self.env['project.project'].browse(project_action_2['context']['default_project_id'])
+        self.assertEqual(project_2.task_count, 1, "Project should have 1 task copied from the template.")
+        self.assertEqual(
+            project_2.reinvoiced_sale_order_id,
+            sale_order_2,
+            "Project should be linked to the sale order."
+        )
