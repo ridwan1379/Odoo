@@ -154,6 +154,10 @@ export class ImageShapeOptionPlugin extends Plugin {
         if (!svg) {
             return;
         }
+        // If classname is present bypass the svg convertion.
+        if (processContext.newDataset.className) {
+            return;
+        }
         svg.querySelectorAll("image").forEach((image) => {
             image.setAttribute("xlink:href", b64url);
         });
@@ -362,15 +366,32 @@ export class ImageShapeOptionPlugin extends Plugin {
 export class SetImageShapeAction extends BuilderAction {
     static id = "setImageShape";
     static dependencies = ["imageShapeOption"];
-    async load({ editingElement: img, value: shapeId }) {
-        const params = { shape: shapeId };
+    async load({ editingElement: img, value: shapeId, params: { mainParam: className } }) {
+        const params = { shape: shapeId, className: className || "" };
         // todo nby: re-read the old option method `setImgShape` and be sure all the logic is in there
         return this.dependencies.imageShapeOption.loadShape(img, params);
     }
-    apply({ editingElement: img, loadResult: updateImageAttributes }) {
+    apply({
+        editingElement: img,
+        loadResult: updateImageAttributes,
+        isPreviewing,
+        params: { mainParam: className },
+    }) {
         updateImageAttributes();
-        const imgFilename = img.dataset.originalSrc.split("/").pop().split(".")[0];
-        img.dataset.fileName = `${imgFilename}.svg`;
+        if (isPreviewing) {
+            //  Hover preview behavior
+            if (className) {
+                img.classList.add(className);
+            }
+            return;
+        }
+        if (className) {
+            img.classList.add(className);
+        }
+        const imgFilename = img.dataset.originalSrc.split("/").pop()?.split(".")[0];
+        if (imgFilename) {
+            img.dataset.fileName = `${imgFilename}.svg`;
+        }
     }
 }
 export class SetImgShapeColorAction extends BuilderAction {
@@ -450,6 +471,7 @@ export class ToggleImageShapeRatioAction extends BuilderAction {
     async load({ editingElement: img }) {
         const isStretched = img.dataset.aspectRatio !== "1/1";
         return this.dependencies.imageShapeOption.loadShape(img, {
+            className: img.dataset.className,
             aspectRatio: isStretched ? "1/1" : "0/0",
             x: undefined,
             y: undefined,
