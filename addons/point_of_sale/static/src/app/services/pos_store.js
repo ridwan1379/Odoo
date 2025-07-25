@@ -1399,7 +1399,7 @@ export class PosStore extends WithLazyGetterTrap {
 
         // Filter out orders that are already being synced
         orders = orders.filter(
-            (order) => !this.syncingOrders.has(order.id) && (order.isDirty() || options.force)
+            (order) => !this.syncingOrders.has(order.uuid) && (order.isDirty() || options.force)
         );
 
         try {
@@ -1419,7 +1419,7 @@ export class PosStore extends WithLazyGetterTrap {
             }
 
             // Add order IDs to the syncing set
-            orders.forEach((order) => this.syncingOrders.add(order.id));
+            orders.forEach((order) => this.syncingOrders.add(order.uuid));
 
             // Re-compute all taxes, prices and other information needed for the backend
             for (const order of orders) {
@@ -1488,7 +1488,7 @@ export class PosStore extends WithLazyGetterTrap {
 
             return error;
         } finally {
-            orders.forEach((order) => this.syncingOrders.delete(order.id));
+            orders.forEach((order) => this.syncingOrders.delete(order.uuid));
         }
     }
 
