@@ -702,22 +702,22 @@ class TestAccountMoveInRefundOnchanges(AccountTestInvoicingCommon):
                 **self.product_line_vals_1,
                 'quantity': 0.1,
                 'price_unit': 0.05,
-                'price_subtotal': 0.005,
-                'price_total': 0.006,
+                'price_subtotal': 0.01,
+                'price_total': 0.01,
                 'currency_id': self.other_currency.id,
-                'amount_currency': -0.005,
+                'amount_currency': -0.01,
                 'credit': 0.0,
             },
             {
                 **self.product_line_vals_2,
                 'currency_id': self.other_currency.id,
                 'amount_currency': -160.0,
-                'credit': 53.33,
+                'credit': 53.34,
             },
             {
                 **self.tax_line_vals_1,
                 'currency_id': self.other_currency.id,
-                'amount_currency': -24.001,
+                'amount_currency': -24.0,
                 'credit': 8.0,
             },
             {
@@ -729,8 +729,8 @@ class TestAccountMoveInRefundOnchanges(AccountTestInvoicingCommon):
             {
                 **self.term_line_vals_1,
                 'currency_id': self.other_currency.id,
-                'amount_currency': 208.006,
-                'debit': 69.33,
+                'amount_currency': 208.01,
+                'debit': 69.34,
                 'date_maturity': fields.Date.from_string('2016-01-01'),
             },
         ], {
@@ -738,9 +738,9 @@ class TestAccountMoveInRefundOnchanges(AccountTestInvoicingCommon):
             'currency_id': self.other_currency.id,
             'date': fields.Date.from_string('2016-01-01'),
             'invoice_date': fields.Date.from_string('2016-01-01'),
-            'amount_untaxed': 160.005,
-            'amount_tax': 48.001,
-            'amount_total': 208.006,
+            'amount_untaxed': 160.01,
+            'amount_tax': 48.0,
+            'amount_total': 208.01,
         })
 
         # Exit the multi-currencies.
