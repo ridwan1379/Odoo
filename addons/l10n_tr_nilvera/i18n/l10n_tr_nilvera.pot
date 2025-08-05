@@ -298,7 +298,7 @@ msgstr ""
 
 #. module: l10n_tr_nilvera
 #: model:ir.model.fields.selection,name:l10n_tr_nilvera.selection__res_partner__l10n_tr_nilvera_customer_status__not_checked
-msgid "Not Checked"
+msgid "Not Verified"
 msgstr ""
 
 #. module: l10n_tr_nilvera
