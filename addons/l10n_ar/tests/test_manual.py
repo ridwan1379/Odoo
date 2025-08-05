@@ -30,8 +30,8 @@ class TestManual(common.TestAr):
         self.assertEqual(invoice.l10n_latam_document_type_id, self.document_type['invoice_a'], 'selected document type should be Factura A')
         self._post(invoice)
         self.assertEqual(invoice.state, 'posted', 'invoice has not been validate in Odoo')
-        self.assertEqual(invoice.name, 'FA-A %05d-00000001' % self.journal.l10n_ar_afip_pos_number, 'Invoice number is wrong')
-        self.assertEqual(invoice.sequence_prefix, 'FA-A %05d-' % self.journal.l10n_ar_afip_pos_number)
+        self.assertEqual(invoice.name, 'FA-A %05d-00000001' % self.journal.l10n_ar_arca_pos_number, 'Invoice number is wrong')
+        self.assertEqual(invoice.sequence_prefix, 'FA-A %05d-' % self.journal.l10n_ar_arca_pos_number)
         self.assertEqual(invoice.sequence_number, 1)
 
     def test_02_fiscal_position(self):
@@ -106,14 +106,14 @@ class TestManual(common.TestAr):
     def test_15_liquido_producto_sales(self):
         """ Manual Numbering: Sales and not POS (Liquido Producto) """
 
-        # Verify that the default sales journals ara created as is AFIP POS
+        # Verify that the default sales journals ara created as is ARCA POS
         self.assertTrue(self.journal.l10n_ar_is_pos)
 
         # If we create an invoice it will not use manual numbering
         invoice = self._create_invoice({'partner': self.partner})
         self.assertFalse(invoice.l10n_latam_manual_document_number)
 
-        # Create a new sale journal that is not AFIP POS
+        # Create a new sale journal that is not ARCA POS
         self.journal = self._create_journal('preprinted', data={'l10n_ar_is_pos': False})
         self.assertFalse(self.journal.l10n_ar_is_pos)
 
@@ -144,7 +144,7 @@ class TestManual(common.TestAr):
     def test_16_liquido_producto_purchase(self):
         """ Manual Numbering: Purchase POS/ NOT POS (Liquido Producto) """
 
-        # By default purchase journals ar not AFIP POS journal
+        # By default purchase journals ar not ARCA POS journal
         purchase_not_pos_journal = self.env["account.journal"].search([
             ('type', '=', 'purchase'), ('company_id', '=', self.env.company.id), ('l10n_latam_use_documents', '=', True)])
         self.assertFalse(purchase_not_pos_journal.l10n_ar_is_pos)
@@ -162,7 +162,7 @@ class TestManual(common.TestAr):
                 bill_form.l10n_latam_document_type_id = doc_60_lp_a
             bill = bill_form.save()
 
-        # Create a new journal that is an AFIP POS
+        # Create a new journal that is an ARCA POS
         purchase_pos_journal = self._create_journal('preprinted', data={'type': 'purchase', 'l10n_ar_is_pos': True})
 
         with Form(self.env['account.move'].with_context(default_move_type='in_invoice')) as bill_form:

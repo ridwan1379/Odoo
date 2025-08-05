@@ -1,4 +1,4 @@
-id,l10n_ar_afip_code,l10n_ar_natural_vat,l10n_ar_legal_entity_vat,l10n_ar_other_vat
+id,l10n_ar_arca_code,l10n_ar_natural_vat,l10n_ar_legal_entity_vat,l10n_ar_other_vat
 base.af,301,50000003015,55000003017,51600003015
 base.al,401,50000004011,55000004013,51600004011
 base.dz,102,50000001020,55000001022,51600001020

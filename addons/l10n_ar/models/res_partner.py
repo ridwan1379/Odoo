@@ -22,8 +22,8 @@ class ResPartner(models.Model):
     l10n_ar_gross_income_type = fields.Selection(
         [('multilateral', 'Multilateral'), ('local', 'Local'), ('exempt', 'Exempt')],
         'Gross Income Type', help='Argentina: Type of gross income: exempt, local, multilateral.')
-    l10n_ar_afip_responsibility_type_id = fields.Many2one(
-        'l10n_ar.afip.responsibility.type', string='AFIP Responsibility Type', index='btree_not_null', help='Defined by AFIP to'
+    l10n_ar_arca_responsibility_type_id = fields.Many2one(
+        'l10n_ar.arca.responsibility.type', string='ARCA Responsibility Type', index='btree_not_null', help='Defined by ARCA to'
         ' identify the type of responsibilities that a person or a legal entity could have and that impacts in the'
         ' type of operations and requirements they need.')
 
@@ -46,7 +46,7 @@ class ResPartner(models.Model):
         """ We add this computed field that returns cuit (VAT AR) or nothing if this one is not set for the partner.
         This Validation can be also done by calling ensure_vat() method that returns the cuit (VAT AR) or error if this
         one is not found """
-        recs_ar_vat = self.filtered(lambda x: x.l10n_latam_identification_type_id.l10n_ar_afip_code == '80' and x.vat)
+        recs_ar_vat = self.filtered(lambda x: x.l10n_latam_identification_type_id.l10n_ar_arca_code == '80' and x.vat)
         for rec in recs_ar_vat:
             rec.l10n_ar_vat = stdnum.ar.cuit.compact(rec.vat)
         remaining = self - recs_ar_vat
@@ -56,7 +56,7 @@ class ResPartner(models.Model):
         """ Since we validate more documents than the vat for Argentinean partners (CUIT - VAT AR, CUIL, DNI) we
         extend this method in order to process it. """
         l10n_ar_partners = self.filtered(lambda p: p.vat and (
-            p.l10n_latam_identification_type_id.l10n_ar_afip_code
+            p.l10n_latam_identification_type_id.l10n_ar_arca_code
             or p.country_code == 'AR'
         ))
         for partner in l10n_ar_partners:
@@ -69,7 +69,7 @@ class ResPartner(models.Model):
 
     @api.model
     def _commercial_fields(self):
-        return super()._commercial_fields() + ['l10n_ar_afip_responsibility_type_id']
+        return super()._commercial_fields() + ['l10n_ar_arca_responsibility_type_id']
 
     def ensure_vat(self):
         """ This method is a helper that returns the VAT number is this one is defined if not raise an UserError.
@@ -85,15 +85,15 @@ class ResPartner(models.Model):
 
     def _get_frontend_writable_fields(self):
         frontend_writable_fields = super()._get_frontend_writable_fields()
-        frontend_writable_fields.add('l10n_ar_afip_responsibility_type_id')
+        frontend_writable_fields.add('l10n_ar_arca_responsibility_type_id')
 
         return frontend_writable_fields
 
     def _get_validation_module(self):
         self.ensure_one()
-        if self.l10n_latam_identification_type_id.l10n_ar_afip_code in ['80', '86']:
+        if self.l10n_latam_identification_type_id.l10n_ar_arca_code in ['80', '86']:
             return stdnum.ar.cuit
-        elif self.l10n_latam_identification_type_id.l10n_ar_afip_code == '96':
+        elif self.l10n_latam_identification_type_id.l10n_ar_arca_code == '96':
             return stdnum.ar.dni
 
     def _l10n_ar_identification_validation(self):
@@ -127,7 +127,7 @@ class ResPartner(models.Model):
         self.ensure_one()
         if not self.vat:
             return 0
-        if self.l10n_latam_identification_type_id.l10n_ar_afip_code in ['80', '86']:
+        if self.l10n_latam_identification_type_id.l10n_ar_arca_code in ['80', '86']:
             # Compact is the number clean up, remove all separators leave only digits
             res = int(stdnum.ar.cuit.compact(self.vat))
         else:

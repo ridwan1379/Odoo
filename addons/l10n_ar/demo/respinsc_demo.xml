@@ -3,7 +3,7 @@
 
     <record id="base.partner_ri" model="res.partner" forcecreate="1">
         <field name="name">(AR) Responsable Inscripto</field>
-        <field name="l10n_ar_afip_responsibility_type_id" ref="res_IVARI"/>
+        <field name="l10n_ar_arca_responsibility_type_id" ref="res_IVARI"/>
         <field name="l10n_latam_identification_type_id" ref="l10n_ar.it_cuit"/>
         <field name="vat">30111111118</field>
         <field name="street">Calle Falsa 123</field>
@@ -20,7 +20,7 @@
         <field name="currency_id" ref="base.ARS"/>
         <field name="partner_id" ref="base.partner_ri"/>
         <field name="name">(AR) Responsable Inscripto</field>
-        <field name="l10n_ar_afip_start_date" eval="time.strftime('%Y-01-01')"/>
+        <field name="l10n_ar_arca_start_date" eval="time.strftime('%Y-01-01')"/>
         <field name="l10n_ar_gross_income_type">local</field>
         <field name="l10n_ar_gross_income_number">901-21885123</field>
     </record>
@@ -58,9 +58,9 @@
             <field name="type">sale</field>
             <field name="code">S0002</field>
             <field name="l10n_latam_use_documents" eval="True"/>
-            <field name="l10n_ar_afip_pos_number">2</field>
-            <field name="l10n_ar_afip_pos_partner_id" ref="base.partner_ri"/>
-            <field name="l10n_ar_afip_pos_system">FEERCEL</field>
+            <field name="l10n_ar_arca_pos_number">2</field>
+            <field name="l10n_ar_arca_pos_partner_id" ref="base.partner_ri"/>
+            <field name="l10n_ar_arca_pos_system">FEERCEL</field>
             <field name="refund_sequence" eval="False"/>
         </record>
 

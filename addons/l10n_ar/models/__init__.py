@@ -3,7 +3,7 @@ from . import template_ar_ex
 from . import template_ar_ri
 from . import template_ar_base
 from . import l10n_latam_identification_type
-from . import l10n_ar_afip_responsibility_type
+from . import l10n_ar_arca_responsibility_type
 from . import account_journal
 from . import account_tax_group
 from . import account_fiscal_position

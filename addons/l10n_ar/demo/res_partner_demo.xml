@@ -18,7 +18,7 @@
         <field name='l10n_latam_identification_type_id' ref="l10n_ar.it_cuit"/>
         <field name='vat'>30714295698</field>
         <field name="image_1920" type="base64" file="l10n_ar/demo/adhoc_logo.png"/>
-        <field name='l10n_ar_afip_responsibility_type_id' ref="l10n_ar.res_IVARI"/>
+        <field name='l10n_ar_arca_responsibility_type_id' ref="l10n_ar.res_IVARI"/>
     </record>
 
     <!-- Gritti Agrimensura -->
@@ -37,7 +37,7 @@
         <field name='l10n_latam_identification_type_id' ref="l10n_ar.it_cuit"/>
         <field name='vat'>27320732811</field>
         <field name="image_1920" type="base64" file="l10n_ar/demo/gritti_logo.png"/>
-        <field name='l10n_ar_afip_responsibility_type_id' ref="l10n_ar.res_RM"/>
+        <field name='l10n_ar_arca_responsibility_type_id' ref="l10n_ar.res_RM"/>
     </record>
 
     <!-- Servicios Globales SRL -->
@@ -54,7 +54,7 @@
         <field name="website">http://www.serviciosglobales.com.ar/</field>
         <field name='l10n_latam_identification_type_id' ref="l10n_ar.it_cuit"/>
         <field name='vat'>30684679372</field>
-        <field name='l10n_ar_afip_responsibility_type_id' ref="l10n_ar.res_IVAE"/>
+        <field name='l10n_ar_arca_responsibility_type_id' ref="l10n_ar.res_IVAE"/>
     </record>
 
     <!-- Odoo -->
@@ -71,7 +71,7 @@
         <field name='l10n_latam_identification_type_id' ref="l10n_latam_base.it_fid"/>
         <field name='vat'>111222333444</field>
         <field name="image_1920" type="base64" file="l10n_ar/demo/odoo_logo.jpg"/>
-        <field name='l10n_ar_afip_responsibility_type_id' ref="l10n_ar.res_EXT"/>
+        <field name='l10n_ar_arca_responsibility_type_id' ref="l10n_ar.res_EXT"/>
     </record>
 
     <!-- Telecom -->
@@ -80,7 +80,7 @@
         <field name="is_company">1</field>
         <field name='l10n_latam_identification_type_id' ref="l10n_ar.it_cuit"/>
         <field name='vat'>30639453738</field>
-        <field name='l10n_ar_afip_responsibility_type_id' ref="l10n_ar.res_IVARI"/>
+        <field name='l10n_ar_arca_responsibility_type_id' ref="l10n_ar.res_IVARI"/>
     </record>
 
     <!-- Odoo -->
@@ -96,7 +96,7 @@
         <field name="website">http://www.barcelonafoods.com/</field>
         <field name='l10n_latam_identification_type_id' ref="l10n_latam_base.it_fid"/>
         <field name='vat'>2222333344445555</field>
-        <field name='l10n_ar_afip_responsibility_type_id' ref="l10n_ar.res_EXT"/>
+        <field name='l10n_ar_arca_responsibility_type_id' ref="l10n_ar.res_EXT"/>
     </record>
 
     <!-- Montana Sur -->
@@ -112,7 +112,7 @@
         <field name="website">http://www.montanasur.com.ar/</field>
         <field name='l10n_latam_identification_type_id' ref="l10n_ar.it_cuit"/>
         <field name='vat'>27333333339</field>
-        <field name='l10n_ar_afip_responsibility_type_id' ref="l10n_ar.res_IVA_LIB"/>
+        <field name='l10n_ar_arca_responsibility_type_id' ref="l10n_ar.res_IVA_LIB"/>
     </record>
 
     <!-- Foreign Partner -->
@@ -130,7 +130,7 @@
         <field name="website">http://www.foreign-inc.com</field>
         <field name='l10n_latam_identification_type_id' ref="l10n_ar.it_cuit"/>
         <field name='vat'>30222222229</field>
-        <field name='l10n_ar_afip_responsibility_type_id' ref="l10n_ar.res_EXT"/>
+        <field name='l10n_ar_arca_responsibility_type_id' ref="l10n_ar.res_EXT"/>
     </record>
 
     <!-- Trenes argentinos -->
@@ -148,7 +148,7 @@
         <field name="website">http://www.mypime-inc.com</field>
         <field name='l10n_latam_identification_type_id' ref="l10n_ar.it_cuit"/>
         <field name='vat'>30714101443</field>
-        <field name='l10n_ar_afip_responsibility_type_id' ref="l10n_ar.res_IVARI"/>
+        <field name='l10n_ar_arca_responsibility_type_id' ref="l10n_ar.res_IVARI"/>
     </record>
 
 </odoo>

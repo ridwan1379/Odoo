@@ -13,7 +13,7 @@ class AccountMoveLine(models.Model):
         AccountTax = self.env['account.tax']
         base_line = invoice._prepare_product_base_line_for_taxes_computation(self)
         if include_vat:
-            base_line['tax_ids'] = self.tax_ids.filtered('tax_group_id.l10n_ar_vat_afip_code')
+            base_line['tax_ids'] = self.tax_ids.filtered('tax_group_id.l10n_ar_vat_arca_code')
         AccountTax._add_tax_details_in_base_line(base_line, self.company_id, rounding_method='round_globally')
 
         tax_details = base_line['tax_details']

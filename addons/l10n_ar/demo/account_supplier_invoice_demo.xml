@@ -156,7 +156,7 @@
 
     <!-- Import Cleareance -->
     <record id="demo_despacho_1" model="account.move" context="{'allowed_company_ids': [ref('base.company_ri')]}">
-        <field name="partner_id" ref="l10n_ar.partner_afip"/>
+        <field name="partner_id" ref="l10n_ar.partner_arca"/>
         <field name="invoice_user_id" ref="base.user_demo"/>
         <field name="invoice_payment_term_id" ref="account.account_payment_term_end_following_month"/>
         <field name="move_type">in_invoice</field>
@@ -164,22 +164,22 @@
         <field name="invoice_line_ids" eval="[
             (0, 0, {
                 'price_unit': 5064.98,
-                'name': '[AFIP_DESPACHO] Despacho de importación',
+                'name': '[ARCA_DESPACHO] Despacho de importación',
                 'product_id': ref('l10n_ar.product_product_quote_despacho'),
             }),
             (0, 0, {
                 'price_unit': 152.08,
-                'name': '[AFIP_TASA_EST] Tasa Estadística',
+                'name': '[ARCA_TASA_EST] Tasa Estadística',
                 'product_id': ref('l10n_ar.product_product_tasa_estadistica'),
             }),
             (0, 0, {
                 'price_unit': 10.0,
-                'name': '[AFIP_ARANCEL] Arancel',
+                'name': '[ARCA_ARANCEL] Arancel',
                 'product_id': ref('l10n_ar.product_product_arancel'),
             }),
             (0, 0, {
                 'price_unit': 28.00,
-                'name': '[AFIP_SERV_GUARDA] Servicio de Guarda',
+                'name': '[ARCA_SERV_GUARDA] Servicio de Guarda',
                 'product_id': ref('l10n_ar.product_product_servicio_de_guarda'),
             }),
             (0, 0, {
