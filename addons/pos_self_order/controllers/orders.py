@@ -225,6 +225,15 @@ class PosSelfOrderController(http.Controller):
         preset = pos_config.env['pos.preset'].browse(preset_id)
         return preset.get_available_slots()
 
+    @http.route('/pos-self-order/update-preparation-change', auth='public', type='jsonrpc', website=True)
+    def update_preparation_change(self, access_token, order_id, changes):
+        pos_config = self._verify_pos_config(access_token)
+        order = pos_config.env['pos.order'].browse(order_id)
+        order.sudo().write({
+            'last_order_preparation_change': changes,
+        })
+        pos_config.notify_synchronisation(pos_config.current_session_id.id, 0)
+
     def _get_order_prices(self, lines):
         amount_untaxed = sum(lines.mapped('price_subtotal'))
         amount_total = sum(lines.mapped('price_subtotal_incl'))
