@@ -45,6 +45,7 @@ class ResCurrency(models.Model):
     currency_unit_label = fields.Char(string="Currency Unit", translate=True)
     currency_subunit_label = fields.Char(string="Currency Subunit", translate=True)
     is_current_company_currency = fields.Boolean(compute='_compute_is_current_company_currency')
+    user_has_debug = fields.Boolean(compute='_compute_user_has_debug', default=False)
 
     _unique_name = models.Constraint(
         'unique (name)',
@@ -142,6 +143,10 @@ class ResCurrency(models.Model):
     def _compute_is_current_company_currency(self):
         for currency in self:
             currency.is_current_company_currency = self.env.company.currency_id == currency
+
+    @api.depends_context("uid")
+    def _compute_user_has_debug(self):
+        self.user_has_debug = self.env.user.has_group('base.group_no_one')
 
     @api.depends('rate_ids.rate')
     @api.depends_context('to_currency', 'date', 'company', 'company_id')

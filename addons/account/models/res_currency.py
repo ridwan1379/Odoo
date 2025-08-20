@@ -16,6 +16,11 @@ class ResCurrency(models.Model):
     display_rounding_warning = fields.Boolean(string="Display Rounding Warning", compute='_compute_display_rounding_warning',
         help="The warning informs a rounding factor change might be dangerous on res.currency's form view.")
     fiscal_country_codes = fields.Char(store=False, default=_get_fiscal_country_codes)
+    changing_rounding_warning = fields.Boolean(
+        string="Display warning onchange of Rounding factor",
+        compute='_compute_changing_rounding_warning',
+        default=False,
+    )
 
     @api.depends('rounding')
     def _compute_display_rounding_warning(self):
@@ -23,6 +28,12 @@ class ResCurrency(models.Model):
             record.display_rounding_warning = record.id \
                                               and record._origin.rounding != record.rounding \
                                               and record._origin._has_accounting_entries()
+
+    @api.depends('rounding')
+    def _compute_changing_rounding_warning(self):
+        for record in self:
+            record.changing_rounding_warning = record._origin.id \
+                                               and record._origin.rounding != record.rounding
 
     def write(self, vals):
         if 'rounding' in vals:
