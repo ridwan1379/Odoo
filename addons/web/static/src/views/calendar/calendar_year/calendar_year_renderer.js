@@ -37,8 +37,13 @@ export class CalendarYearRenderer extends Component {
         this.onWindowResizeDebounced = useDebounced(this.onWindowResize, 200);
 
         useEffect(() => {
+            const handleResize = this.onWindowResizeDebounced;
+            window.addEventListener('resize', handleResize);
             this.updateSize();
-        });
+            return () => {
+                window.removeEventListener('resize', handleResize);
+            };
+        }, () => []);
     }
 
     get options() {
