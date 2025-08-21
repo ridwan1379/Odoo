@@ -6,6 +6,7 @@ import {
     onWillDestroy,
     onWillStart,
     onWillUpdateProps,
+    status,
     useRef,
     useState,
     useSubEnv,
@@ -28,7 +29,7 @@ export class Builder extends Component {
     static template = "html_builder.Builder";
     static components = { BlockTab, CustomizeTab };
     static props = {
-        closeEditor: { type: Function },
+        closeEditor: { type: Function, optional: true },
         reloadEditor: { type: Function, optional: true },
         onEditorLoad: { type: Function, optional: true },
         installSnippetModule: { type: Function, optional: true },
@@ -40,10 +41,16 @@ export class Builder extends Component {
         Plugins: { type: Array, optional: true },
         config: { type: Object, optional: true },
         getThemeTab: { type: Function, optional: true },
+        editableSelector: { type: String },
+        themeTabDisplayName: { type: String, optional: true },
+        toggleFullscreen: { type: Function, optional: true },
+        toggleCodeView: { type: Function, optional: true },
     };
     static defaultProps = {
         onEditorLoad: () => {},
+        closeEditor: () => {},
         config: {},
+        reloadEditor: () => {},
     };
 
     setup() {
@@ -87,6 +94,7 @@ export class Builder extends Component {
                         this.updateInvisibleEls();
                         this.editorBus.trigger("UPDATE_EDITING_ELEMENT");
                         this.triggerDomUpdated();
+                        this.props.config.onChange?.();
                     }
                 },
                 reloadEditor: async (param = {}) => {
@@ -99,7 +107,7 @@ export class Builder extends Component {
                     await this.props.closeEditor();
                 },
                 installSnippetModule: async (snippet) =>
-                    this.props.installSnippetModule(snippet, this.save.bind(this)),
+                    this.props.installSnippetModule?.(snippet, this.save.bind(this)),
                 resources: {
                     trigger_dom_updated: () => {
                         this.triggerDomUpdated();
@@ -174,7 +182,12 @@ export class Builder extends Component {
             // instantiating the sub components that potentially need the
             // editor.
             const iframeEl = await this.props.iframeLoaded;
-            this.editableEl = iframeEl.contentDocument.body.querySelector("#wrapwrap");
+            if (status(this) === "destroyed") {
+                return;
+            }
+            this.editableEl = iframeEl.contentDocument.body.querySelector(
+                this.props.editableSelector
+            );
 
             // Prevent image dragging in the website builder. Not via css because
             // if one of the image ancestor has a dragstart listener, the dragstart handler
@@ -200,7 +213,7 @@ export class Builder extends Component {
         // });
         onWillDestroy(() => {
             this.editor.destroy();
-            this.editableEl.removeEventListener("dragstart", this.onDragStart);
+            this.editableEl?.removeEventListener("dragstart", this.onDragStart);
             // actionService.setActionMode("current");
         });
 
@@ -237,6 +250,10 @@ export class Builder extends Component {
         resolve(isLastTriggerId);
     }
 
+    get themeTabDisplayName() {
+        return this.props.themeTabDisplayName ?? _t("Theme");
+    }
+
     get displayOnlyCustomizeTab() {
         return !!this.props.config.customizeTab;
     }
@@ -265,6 +282,9 @@ export class Builder extends Component {
     }
 
     async save() {
+        if (!this.editor.shared.savePlugin) {
+            return;
+        }
         this.editor.shared.operation.next(this._save.bind(this), { withLoadingEffect: false });
     }
 
@@ -306,6 +326,9 @@ export class Builder extends Component {
     }
 
     onBeforeUnload(event) {
+        if (!this.editor.shared.savePlugin) {
+            return;
+        }
         if (!this.isSaving && this.editor.shared.history.canUndo()) {
             event.preventDefault();
             event.returnValue = "Unsaved changes";
@@ -313,6 +336,9 @@ export class Builder extends Component {
     }
 
     async onBeforeLeave() {
+        if (!this.editor.shared.savePlugin) {
+            return true;
+        }
         if (this.editor.shared.history.canUndo()) {
             let continueProcess = true;
             await new Promise((resolve) => {

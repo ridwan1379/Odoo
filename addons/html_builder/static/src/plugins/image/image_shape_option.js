@@ -2,10 +2,13 @@ import { BaseOptionComponent, useDomState } from "@html_builder/core/utils";
 import { toRatio } from "@html_builder/utils/utils";
 import { _t } from "@web/core/l10n/translation";
 import { ShapeSelector } from "@html_builder/plugins/shape/shape_selector";
+import { deepCopy } from "@web/core/utils/objects";
 
 export class ImageShapeOption extends BaseOptionComponent {
     static template = "html_builder.ImageShapeOption";
-    static props = {};
+    static props = {
+        withoutAnimatedShapes: { type: Boolean, optional: true },
+    };
     setup() {
         super.setup();
         this.customizeTabPlugin = this.env.editor.shared.customizeTab;
@@ -30,6 +33,22 @@ export class ImageShapeOption extends BaseOptionComponent {
             };
         });
     }
+    getFilteredGroups() {
+        if (!this.props.withoutAnimatedShapes) {
+            return this.imageShapeOption.getImageShapeGroups();
+        }
+        const allDefinitions = deepCopy(this.imageShapeOption.getImageShapeGroups());
+        for (const definition of Object.values(allDefinitions)) {
+            for (const subgroup of Object.values(definition.subgroups)) {
+                for (const [name, shape] of Object.entries(subgroup.shapes)) {
+                    if (shape.animated) {
+                        delete subgroup.shapes[name];
+                    }
+                }
+            }
+        }
+        return allDefinitions;
+    }
     isShapeVisible(img, shapeIndex) {
         const shapeName = img.dataset.shape;
         const shapeColors = img.dataset.shapeColors;
@@ -47,7 +66,7 @@ export class ImageShapeOption extends BaseOptionComponent {
                 shapeActionId: "setImageShape",
                 buttonWrapperClassName: "o-hb-img-shape-btn",
                 selectorTitle: _t("Shapes"),
-                shapeGroups: this.imageShapeOption.getImageShapeGroups(),
+                shapeGroups: this.getFilteredGroups(),
             }
         );
     }

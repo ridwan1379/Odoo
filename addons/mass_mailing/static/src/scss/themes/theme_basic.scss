@@ -36,14 +36,20 @@
     &.o_layout {
         margin: 0;
         padding: 24px 16px 10px;
-        background-color: white !important;
+        --wrapper-background-color: white !important;
 
-        &, p, h1, h2, h3, h4, h5, h6, ul, ol {
-            color: black;
-        }
+        --h1-color: black;
+        --h2-color: black;
+        --h3-color: black;
+        --h4-color: black;
+        --h5-color: black;
+        --h6-color: black;
+
+        --text-color: black;
+        --text-font-size: 16px;
+
 
         p {
-            font-size: 14px;
             margin-bottom: 0px;
         }
 

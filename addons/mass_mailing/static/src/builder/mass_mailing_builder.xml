@@ -1,0 +1,7 @@
+<templates>
+
+<t t-name="mass_mailing.MassMailingBuilder">
+    <Builder t-props="builderProps"/>
+</t>
+
+</templates>

@@ -19,6 +19,7 @@ export class BuilderRow extends Component {
         level: { type: Number, optional: true },
         expand: { type: Boolean, optional: true },
         initialExpandAnim: { type: Boolean, optional: true },
+        extraLabelClass: { type: String, optional: true },
     };
     static defaultProps = { expand: false };
 
@@ -67,7 +68,9 @@ export class BuilderRow extends Component {
         const expanded = this.state.expanded;
         const contentEl = this.collapseContentRef.el;
 
-        if (!contentEl) return;
+        if (!contentEl) {
+            return;
+        }
 
         const cleanup = () => {
             contentEl.style.display = expanded ? "block" : "";

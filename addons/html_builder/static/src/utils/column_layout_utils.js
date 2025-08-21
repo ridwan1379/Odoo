@@ -7,7 +7,7 @@
  * @param {boolean} isMobile
  * @returns {integer|string} number of columns or "custom"
  */
-export function getNbColumns(columnEls, isMobile) {
+export function getNbColumns(columnEls, isMobile, optionalResolutionModifier) {
     if (!columnEls) {
         return 0;
     }
@@ -15,11 +15,11 @@ export function getNbColumns(columnEls, isMobile) {
         return "custom";
     }
 
-    const resolutionModifier = isMobile ? "" : "lg-";
-    const colRegex = new RegExp(`(?:^|\\s+)col-${resolutionModifier}(\\d{1,2})(?!\\S)`);
+    const resolutionModifier = optionalResolutionModifier ?? (isMobile ? "" : "-lg");
+    const colRegex = new RegExp(`(?:^|\\s+)col${resolutionModifier}-(\\d{1,2})(?!\\S)`);
     const colSize = parseInt(columnEls[0].className.match(colRegex)?.[1] || 12);
     const offsetSize = getFirstItem(columnEls, isMobile).classList.contains(
-        `offset-${resolutionModifier}1`
+        `offset${resolutionModifier}-1`
     )
         ? 1
         : 0;

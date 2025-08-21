@@ -612,7 +612,7 @@ function useOperationWithReload(callApply, reload) {
         const { editingElement } = args[0][0];
         await callApply(...args);
         env.editor.shared.history.addStep();
-        await env.editor.shared.savePlugin.save();
+        await env.editor.shared.savePlugin?.save();
         const target = env.editor.shared["builderOptions"].getReloadSelector(editingElement);
         const url = reload.getReloadUrl?.();
         await env.editor.config.reloadEditor({ target, url });

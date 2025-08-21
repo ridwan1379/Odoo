@@ -22,7 +22,7 @@
     <div class="o_pager_container" t-ref="root" t-on-scroll="onScroll">
         <t t-foreach="Object.entries(this.props.shapeGroups)" t-as="group" t-key="group_index">
             <div t-att-data-shape-group-id="group[0]">
-                <t t-foreach="Object.entries(group[1].subgroups)" t-as="subgroup" t-key="subgroup_index">
+                <t t-foreach="Object.entries(group[1].subgroups)" t-as="subgroup" t-key="subgroup_index" t-if="Object.keys(subgroup[1].shapes).length gt 0">
                     <div class="ms-3 py-2" t-out="subgroup[1].label"/>
                     <div class="builder_select_page my-2">
                         <ImgGroup>

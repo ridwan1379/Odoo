@@ -42,6 +42,14 @@ export class ChangeColumnCountAction extends BuilderAction {
 
         let rowEl = getRow(editingElement);
         let columnEls, prevNbColumns;
+        const isMobile = isMobileView(this.editable);
+        let resolutionModifier = isMobile ? "" : "-lg";
+
+        const handlers = this.getResource("layout_column_resolution_modifier_overrides");
+        for (const handler of handlers) {
+            const newResolutionModifier = handler({ isMobile, resolutionModifier });
+            resolutionModifier = newResolutionModifier ?? resolutionModifier;
+        }
         if (!rowEl) {
             // If there is no row, create one and wrap the content
             // in a column.
@@ -59,13 +67,13 @@ export class ChangeColumnCountAction extends BuilderAction {
             prevNbColumns = 0;
         } else {
             columnEls = rowEl.children;
-            prevNbColumns = getNbColumns(columnEls, isMobileView(this.editable));
+            prevNbColumns = getNbColumns(columnEls, isMobile, resolutionModifier);
         }
 
         if (nbColumns === prevNbColumns) {
             return;
         }
-        this._resizeColumns(columnEls, nbColumns || 1);
+        this._resizeColumns(columnEls, nbColumns || 1, resolutionModifier, isMobile);
 
         const itemsDelta = nbColumns - rowEl.children.length;
         if (itemsDelta > 0) {
@@ -91,7 +99,14 @@ export class ChangeColumnCountAction extends BuilderAction {
     }
     isApplied({ editingElement, value }) {
         const columnEls = getRow(editingElement)?.children;
-        return getNbColumns(columnEls, isMobileView(this.editable)) === value;
+        const isMobile = isMobileView(this.editable);
+        let resolutionModifier = isMobile ? "" : "-lg";
+        const handlers = this.getResource("layout_column_resolution_modifier_overrides");
+        for (const handler of handlers) {
+            const newResolutionModifier = handler({ isMobile, resolutionModifier });
+            resolutionModifier = newResolutionModifier ?? resolutionModifier;
+        }
+        return getNbColumns(columnEls, isMobileView(this.editable), resolutionModifier) === value;
     }
     /**
      * Resizes the columns for the mobile or desktop view.
@@ -100,13 +115,11 @@ export class ChangeColumnCountAction extends BuilderAction {
      * @param {HTMLCollection} columnEls - the elements to resize
      * @param {integer} nbColumns - the number of wanted columns
      */
-    _resizeColumns(columnEls, nbColumns) {
-        const isMobile = isMobileView(this.editable);
+    _resizeColumns(columnEls, nbColumns, resolutionModifier, isMobile) {
         const itemSize = Math.floor(12 / nbColumns) || 1;
         const firstItem = getFirstItem(columnEls, isMobile);
         const firstItemOffset = Math.floor((12 - itemSize * nbColumns) / 2);
 
-        const resolutionModifier = isMobile ? "" : "-lg";
         const replacingRegex =
             // (?!\S): following char cannot be a non-space character
             new RegExp(`(?:^|\\s+)(col|offset)${resolutionModifier}(-\\d{1,2})?(?!\\S)`, "g");
@@ -124,4 +137,4 @@ export class ChangeColumnCountAction extends BuilderAction {
     }
 }
 
-registry.category("website-plugins").add(LayoutColumnOptionPlugin.id, LayoutColumnOptionPlugin);
+registry.category("builder-plugins").add(LayoutColumnOptionPlugin.id, LayoutColumnOptionPlugin);
