@@ -24,9 +24,9 @@ class AccountChartTemplate(models.AbstractModel):
                 **demo_data,
             }
             demo_data['res.partner'].setdefault('base.res_partner_2', {})
-            demo_data['res.partner']['base.res_partner_2']['l10n_ar_afip_responsibility_type_id'] = 'l10n_ar.res_IVARI'
+            demo_data['res.partner']['base.res_partner_2']['l10n_ar_arca_responsibility_type_id'] = 'l10n_ar.res_IVARI'
             demo_data['res.partner'].setdefault('base.res_partner_12', {})
-            demo_data['res.partner']['base.res_partner_12']['l10n_ar_afip_responsibility_type_id'] = 'l10n_ar.res_IVARI'
+            demo_data['res.partner']['base.res_partner_12']['l10n_ar_arca_responsibility_type_id'] = 'l10n_ar.res_IVARI'
         return demo_data
 
     @api.model

@@ -17,9 +17,9 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: l10n_ar_pos
-#: model:ir.model,name:l10n_ar_pos.model_l10n_ar_afip_responsibility_type
-msgid "AFIP Responsibility Type"
-msgstr "Tipo de responsabilidad AFIP"
+#: model:ir.model,name:l10n_ar_pos.model_l10n_ar_arca_responsibility_type
+msgid "ARCA Responsibility Type"
+msgstr "Tipo de responsabilidad ARCA"
 
 #. module: l10n_ar_pos
 #: model:ir.model,name:l10n_ar_pos.model_res_partner

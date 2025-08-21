@@ -19,7 +19,7 @@ class TestAr(AccountTestInvoicingCommon):
         # ==== Company ====
         cls.company_data['company'].write({
             'name': '(AR) Responsable Inscripto (Unit Tests)',
-            "l10n_ar_afip_start_date": time.strftime('%Y-01-01'),
+            "l10n_ar_arca_start_date": time.strftime('%Y-01-01'),
             'l10n_ar_gross_income_type': 'local',
             'l10n_ar_gross_income_number': '901-21885123',
         })
@@ -27,7 +27,7 @@ class TestAr(AccountTestInvoicingCommon):
 
         cls.company_ri.partner_id.write({
             'name': '(AR) Responsable Inscripto (Unit Tests)',
-            'l10n_ar_afip_responsibility_type_id': cls.env.ref("l10n_ar.res_IVARI").id,
+            'l10n_ar_arca_responsibility_type_id': cls.env.ref("l10n_ar.res_IVARI").id,
             'l10n_latam_identification_type_id': cls.env.ref("l10n_ar.it_cuit").id,
             'vat': '30111111118',
             "street": 'Calle Falsa 123',
@@ -45,12 +45,12 @@ class TestAr(AccountTestInvoicingCommon):
         cls.company_mono = cls._create_company(
             name='(AR) Monotributista (Unit Tests)',
             currency_id=cls.env.ref('base.ARS').id,
-            l10n_ar_afip_start_date=time.strftime('%Y-01-01'),
+            l10n_ar_arca_start_date=time.strftime('%Y-01-01'),
             l10n_ar_gross_income_type='exempt',
         )
         cls.company_mono.partner_id.write({
             'name': '(AR) Monotributista (Unit Tests)',
-            'l10n_ar_afip_responsibility_type_id': cls.env.ref("l10n_ar.res_RM").id,
+            'l10n_ar_arca_responsibility_type_id': cls.env.ref("l10n_ar.res_RM").id,
             'l10n_latam_identification_type_id': cls.env.ref("l10n_ar.it_cuit").id,
             'vat': '20222222223',
             "street": 'Calle Falsa 123',
@@ -72,7 +72,7 @@ class TestAr(AccountTestInvoicingCommon):
         })
 
         # ==== Partners / Customers ====
-        cls.partner_afip = cls.env.ref("l10n_ar.partner_afip")
+        cls.partner_arca = cls.env.ref("l10n_ar.partner_arca")
         cls.res_partner_adhoc = cls.env['res.partner'].create({
             "name": "ADHOC SA",
             "is_company": 1,
@@ -86,12 +86,12 @@ class TestAr(AccountTestInvoicingCommon):
             "website": "http://www.adhoc.com.ar",
             'l10n_latam_identification_type_id': cls.env.ref("l10n_ar.it_cuit").id,
             'vat': "30714295698",
-            'l10n_ar_afip_responsibility_type_id': cls.env.ref("l10n_ar.res_IVARI").id,
+            'l10n_ar_arca_responsibility_type_id': cls.env.ref("l10n_ar.res_IVARI").id,
         })
         cls.partner_cf = cls.env['res.partner'].create({
             "name": "Consumidor Final Anonimo",
             "l10n_latam_identification_type_id": cls.env.ref('l10n_ar.it_Sigd').id,
-            "l10n_ar_afip_responsibility_type_id": cls.env.ref("l10n_ar.res_CF").id,
+            "l10n_ar_arca_responsibility_type_id": cls.env.ref("l10n_ar.res_CF").id,
         })
         cls.res_partner_gritti_mono = cls.env['res.partner'].create({
             "name": "Gritti Agrimensura (Monotributo)",
@@ -106,7 +106,7 @@ class TestAr(AccountTestInvoicingCommon):
             "website": "http://www.grittiagrimensura.com",
             'l10n_latam_identification_type_id': cls.env.ref("l10n_ar.it_cuit").id,
             'vat': "27320732811",
-            'l10n_ar_afip_responsibility_type_id': cls.env.ref("l10n_ar.res_RM").id,
+            'l10n_ar_arca_responsibility_type_id': cls.env.ref("l10n_ar.res_RM").id,
         })
         cls.res_partner_montana_sur = cls.env['res.partner'].create({
             "name": "Montana Sur",
@@ -120,7 +120,7 @@ class TestAr(AccountTestInvoicingCommon):
             "website": "http://www.montanasur.com.ar/",
             'l10n_latam_identification_type_id': cls.env.ref("l10n_ar.it_cuit").id,
             'vat': "27333333339",
-            'l10n_ar_afip_responsibility_type_id': cls.env.ref("l10n_ar.res_IVA_LIB").id,
+            'l10n_ar_arca_responsibility_type_id': cls.env.ref("l10n_ar.res_IVA_LIB").id,
         })
         cls.res_partner_servicios_globales = cls.env['res.partner'].create({
             "name": "Servicios Globales SRL (IVA Sujeto Exento)",
@@ -135,7 +135,7 @@ class TestAr(AccountTestInvoicingCommon):
             "website": "http://www.serviciosglobales.com.ar/",
             'l10n_latam_identification_type_id': cls.env.ref("l10n_ar.it_cuit").id,
             'vat': "30684679372",
-            'l10n_ar_afip_responsibility_type_id': cls.env.ref("l10n_ar.res_IVAE").id,
+            'l10n_ar_arca_responsibility_type_id': cls.env.ref("l10n_ar.res_IVAE").id,
         })
         cls.res_partner_barcelona_food = cls.env['res.partner'].create({
             "name": "Barcelona Food",
@@ -149,7 +149,7 @@ class TestAr(AccountTestInvoicingCommon):
             "website": "http://www.barcelonafoods.com/",
             'l10n_latam_identification_type_id': cls.env.ref("l10n_latam_base.it_fid").id,
             'vat': "2222333344445555",
-            'l10n_ar_afip_responsibility_type_id': cls.env.ref("l10n_ar.res_EXT").id,
+            'l10n_ar_arca_responsibility_type_id': cls.env.ref("l10n_ar.res_EXT").id,
         })
         cls.partner_mipyme = cls.env['res.partner'].create({
             "name": "Trenes Argentinos (Mipyme)",
@@ -164,9 +164,9 @@ class TestAr(AccountTestInvoicingCommon):
             "website": "http://www.mypime-inc.com",
             'l10n_latam_identification_type_id': cls.env.ref("l10n_ar.it_cuit").id,
             'vat': "30714101443",
-            'l10n_ar_afip_responsibility_type_id': cls.env.ref("l10n_ar.res_IVARI").id,
+            'l10n_ar_arca_responsibility_type_id': cls.env.ref("l10n_ar.res_IVARI").id,
         })
-        cls.partner_mipyme_ex = cls.partner_mipyme.copy({'name': 'MiPyme Exento', 'l10n_ar_afip_responsibility_type_id': cls.env.ref('l10n_ar.res_IVAE').id})
+        cls.partner_mipyme_ex = cls.partner_mipyme.copy({'name': 'MiPyme Exento', 'l10n_ar_arca_responsibility_type_id': cls.env.ref('l10n_ar.res_IVAE').id})
 
         # ==== Taxes ====
         cls.tax_21 = cls._search_tax(cls, 'iva_21')
@@ -297,14 +297,14 @@ class TestAr(AccountTestInvoicingCommon):
             'name': 'Service WO TAX',
             'type': 'service',
             'uom_id': uom_unit.id,
-            'default_code': 'AFIP_DESPACHO',
+            'default_code': 'ARCA_DESPACHO',
         })
         cls.service_iva_no_gravado = cls.env['product.product'].create({
             # demo product_product_arancel
             'name': 'Server VAT Untaxed',
             'type': 'service',
             'uom_id': uom_unit.id,
-            'default_code': 'AFIP_ARANCEL',
+            'default_code': 'ARCA_ARANCEL',
             "supplier_taxes_id": [(6, 0, (cls.tax_no_gravado_purchase).ids)],
         })
 
@@ -326,9 +326,9 @@ class TestAr(AccountTestInvoicingCommon):
             'type': "sale",
             'code': "S0002",
             'l10n_latam_use_documents': "True",
-            'l10n_ar_afip_pos_number': 2,
-            'l10n_ar_afip_pos_partner_id': cls.partner_ri.id,
-            'l10n_ar_afip_pos_system': "FEERCEL",
+            'l10n_ar_arca_pos_number': 2,
+            'l10n_ar_arca_pos_partner_id': cls.partner_ri.id,
+            'l10n_ar_arca_pos_system': "FEERCEL",
             'refund_sequence': False,
         })
 
@@ -636,25 +636,25 @@ class TestAr(AccountTestInvoicingCommon):
     # Helpers
 
     @classmethod
-    def _get_afip_pos_system_real_name(cls):
+    def _get_arca_pos_system_real_name(cls):
         return {'PREPRINTED': 'II_IM'}
 
-    def _create_journal(self, afip_ws, data=None):
-        """ Create a journal of a given AFIP ws type.
-        If there is a problem because we are using a AFIP certificate that is already been in use then change the certificate and try again """
+    def _create_journal(self, arca_ws, data=None):
+        """ Create a journal of a given ARCA ws type.
+        If there is a problem because we are using a ARCA certificate that is already been in use then change the certificate and try again """
         data = data or {}
-        afip_ws = afip_ws.upper()
+        arca_ws = arca_ws.upper()
         pos_number = str(random.randint(0, 99999))
-        if 'l10n_ar_afip_pos_number' in data:
-            pos_number = data.get('l10n_ar_afip_pos_number')
-        values = {'name': '%s %s' % (afip_ws.replace('WS', ''), pos_number),
+        if 'l10n_ar_arca_pos_number' in data:
+            pos_number = data.get('l10n_ar_arca_pos_number')
+        values = {'name': '%s %s' % (arca_ws.replace('WS', ''), pos_number),
                   'type': 'sale',
                   'code': pos_number,
-                  'l10n_ar_afip_pos_system': self._get_afip_pos_system_real_name().get(afip_ws),
-                  'l10n_ar_afip_pos_number': pos_number,
+                  'l10n_ar_arca_pos_system': self._get_arca_pos_system_real_name().get(arca_ws),
+                  'l10n_ar_arca_pos_number': pos_number,
                   'l10n_latam_use_documents': True,
                   'company_id': self.env.company.id,
-                  'l10n_ar_afip_pos_partner_id': self.partner_ri.id,
+                  'l10n_ar_arca_pos_partner_id': self.partner_ri.id,
                   'sequence': 1}
         values.update(data)
 

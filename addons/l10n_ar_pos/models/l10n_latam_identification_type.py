@@ -10,7 +10,7 @@ class L10n_LatamIdentificationType(models.Model):
     @api.model
     def _load_pos_data_domain(self, data, config):
         if self.env.company.country_id.code == "AR":
-            return [('l10n_ar_afip_code', '!=', False), ('active', '=', True)]
+            return [('l10n_ar_arca_code', '!=', False), ('active', '=', True)]
         else:
             return super()._load_pos_data_domain(data, config)
 

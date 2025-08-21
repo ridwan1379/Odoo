@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <record id="view_afip_earnings_table_scale_tree" model="ir.ui.view">
+    <record id="view_arca_earnings_table_scale_tree" model="ir.ui.view">
         <field name="name">l10n_ar.earnings.scale.tree</field>
         <field name="model">l10n_ar.earnings.scale</field>
         <field name="arch" type="xml">
@@ -11,7 +11,7 @@
         </field>
     </record>
 
-    <record id="view_afip_earnings_table_scale_form" model="ir.ui.view">
+    <record id="view_arca_earnings_table_scale_form" model="ir.ui.view">
         <field name="name">l10n_ar.earnings.scale.form</field>
         <field name="model">l10n_ar.earnings.scale</field>
         <field name="arch" type="xml">
@@ -38,24 +38,24 @@
                             <li>If the withholding amount is lower than the minimum threshold on the tax then the final withholding amount is 0.0</li>
                         </ul>
                     </div>
-                    <b><u>AFIP Sources</u></b><br/>
+                    <b><u>ARCA Sources</u></b><br/>
                     <span>Calculator of the Withholding Amount: </span>
-                    <a href="https://servicioscf.afip.gob.ar/calc-rg830/" target="_blank">AFIP Calculator</a><br/>
-                    <span>Link to AFIP aditional info: </span>
-                    <a href="https://servicioscf.afip.gob.ar/publico/abc/ABCpaso2.aspx?id_nivel1=3269&amp;id_nivel2=3304&amp;p=R%C3%A9g.%20General%20de%20Retenci%C3%B3n%20del%20Impuesto%20a%20las%20Ganancias%20-%20RG%20830" target="_blank">AFIP Additional info</a>
+                    <a href="https://servicioscf.afip.gob.ar/calc-rg830/" target="_blank">ARCA Calculator</a><br/>
+                    <span>Link to ARCA aditional info: </span>
+                    <a href="https://servicioscf.afip.gob.ar/publico/abc/ABCpaso2.aspx?id_nivel1=3269&amp;id_nivel2=3304&amp;p=R%C3%A9g.%20General%20de%20Retenci%C3%B3n%20del%20Impuesto%20a%20las%20Ganancias%20-%20RG%20830" target="_blank">ARCA Additional info</a>
                 </sheet>
             </form>
         </field>
     </record>
 
-    <record model="ir.actions.act_window" id="act_afip_earnings_table_scale">
-        <field name="name">AFIP tax</field>
+    <record model="ir.actions.act_window" id="act_arca_earnings_table_scale">
+        <field name="name">ARCA tax</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">l10n_ar.earnings.scale</field>
         <field name="view_mode">list,form</field>
-        <field name="view_id" ref="view_afip_earnings_table_scale_tree"/>
+        <field name="view_id" ref="view_arca_earnings_table_scale_tree"/>
     </record>
 
-    <menuitem name="Earnings Scale" action="act_afip_earnings_table_scale" id="menu_action_afip_earnings_table_scale_line" sequence="95" parent="l10n_ar.menu_afip_config"/>
+    <menuitem name="Earnings Scale" action="act_arca_earnings_table_scale" id="menu_action_arca_earnings_table_scale_line" sequence="95" parent="l10n_ar.menu_arca_config"/>
 
 </odoo>

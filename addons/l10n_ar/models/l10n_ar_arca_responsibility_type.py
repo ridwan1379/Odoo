@@ -3,10 +3,10 @@
 from odoo import models, fields
 
 
-class L10n_ArAfipResponsibilityType(models.Model):
-    _name = 'l10n_ar.afip.responsibility.type'
+class L10n_ArArcaResponsibilityType(models.Model):
+    _name = 'l10n_ar.arca.responsibility.type'
 
-    _description = 'AFIP Responsibility Type'
+    _description = 'ARCA Responsibility Type'
     _order = 'sequence'
 
     name = fields.Char(required=True, index='trigram')
