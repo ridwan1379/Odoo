@@ -654,22 +654,21 @@ class AccountJournal(models.Model):
         general_journals = self.filtered(lambda journal: journal.type == 'general')
         if not general_journals:
             return
-        to_check_vals = {
-            journal.id: (amount_total_signed_sum, count)
-            for journal, amount_total_signed_sum, count in self.env['account.move']._read_group(
+        journals_with_aliases_ids = general_journals.filtered(lambda journal: journal.alias_domain_id and journal.alias_name).ids
+        draft_vals = {
+            journal.id: count
+            for journal, count in self.env['account.move']._read_group(
                 domain=[
                     *self.env['account.move']._check_company_domain(self.env.companies),
-                    ('journal_id', 'in', general_journals.ids),
-                    ('checked', '=', False),
-                    ('state', '=', 'posted'),
+                    ('journal_id', 'in', journals_with_aliases_ids),
+                    ('state', '=', 'draft'),
                 ],
                 groupby=['journal_id'],
-                aggregates=['amount_total_signed:sum', '__count'],
+                aggregates=['__count'],
             )
         }
         for journal in general_journals:
-            currency = journal.currency_id or self.env['res.currency'].browse(journal.company_id.sudo().currency_id.id)
-            amount_total_signed_sum, count = to_check_vals.get(journal.id, (0, 0))
+            draft_count = draft_vals.get(journal.id, 0) if journal.id in journals_with_aliases_ids else 0
             drag_drop_settings = {
                 'image': '/web/static/img/folder.svg',
                 'text': _('Drop to create journal entries with attachments.'),
@@ -677,8 +676,7 @@ class AccountJournal(models.Model):
             }
 
             dashboard_data[journal.id].update({
-                'number_to_check': count,
-                'to_check_balance': currency.format(amount_total_signed_sum),
+                'number_draft': draft_count,
                 'drag_drop_settings': drag_drop_settings,
             })
 
@@ -1022,6 +1020,8 @@ class AccountJournal(models.Model):
             context.update(ast.literal_eval(action['context']))
         else:
             context.update(action.get('context', {}))
+        if context.get('remove_posted_filter'):
+            context.pop('search_default_posted', None)
         action['context'] = context
         action['context'].update({
             'default_journal_id': self.id,
