@@ -84,12 +84,15 @@ export class SlotDetails extends Interaction {
     }
 
     /**
-     * Select a slot
+     * Select a slot.
+     * Slot start and end are already in the event timezone.
+     * Add 'utc' option to prevent tz conversion to locale.
      * @param {MouseEvent} ev
      */
     _onSlotSelected(ev) {
-        this.selectedSlotDatetime = deserializeDateTime(
-            ev.currentTarget.dataset.slotStart).toLocaleString(DateTime.DATETIME_MED_WITH_WEEKDAY);
+        this.selectedSlotDatetime =
+            deserializeDateTime(ev.currentTarget.dataset.slotStart, {tz: 'utc'}).toLocaleString(DateTime.DATETIME_MED_WITH_WEEKDAY) +
+            " - " + deserializeDateTime(ev.currentTarget.dataset.slotEnd, {tz: 'utc'}).toLocaleString(DateTime.TIME_SIMPLE);
         this.form.setAttribute("data-selected-slot-id", parseInt(ev.currentTarget.dataset.slotId));
     }
 
