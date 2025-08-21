@@ -123,6 +123,7 @@ class TestPoSWithFiscalPosition(TestPoSCommon):
         """
 
         self.customer.write({'property_account_position_id': self.fpos.id})
+        self.env.company.tax_calculation_rounding_method = 'round_per_line'
 
         def _before_closing_cb():
             # check values before closing the session
@@ -296,6 +297,7 @@ class TestPoSWithFiscalPosition(TestPoSCommon):
         """
 
         self.customer.write({'property_account_position_id': self.fpos.id})
+        self.env.company.tax_calculation_rounding_method = 'round_per_line'
 
         def _before_closing_cb():
             # check values before closing the session

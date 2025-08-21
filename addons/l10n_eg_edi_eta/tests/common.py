@@ -26,6 +26,7 @@ class TestEGEdiCommon(AccountEdiTestCommon):
             'l10n_eg_client_secret': '1ashiqwhejmasn197',
             'vat': '123-456-789',
         })
+        cls.company_data['company'].tax_calculation_rounding_method = 'round_per_line'
 
         # ==== Business ====
 
