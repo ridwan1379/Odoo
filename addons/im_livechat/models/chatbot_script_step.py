@@ -14,9 +14,9 @@ class ChatbotScriptStep(models.Model):
     _name = 'chatbot.script.step'
     _description = 'Chatbot Script Step'
     _order = 'sequence, id'
-    _rec_name = 'message'
 
-    message = fields.Text(string='Message', translate=True)
+    name = fields.Char(string='Name', compute='_compute_name', store=True)
+    message = fields.Html(string='Message', translate=True)
     sequence = fields.Integer(string='Sequence')
     chatbot_script_id = fields.Many2one(
         'chatbot.script', string='Chatbot', required=True, index=True, ondelete='cascade')
@@ -46,6 +46,11 @@ class ChatbotScriptStep(models.Model):
         string="Operator Expertise",
         help="When forwarding live chat conversations, the chatbot will prioritize users with matching expertise.",
     )
+
+    @api.depends('sequence')
+    def _compute_name(self):
+        for step in self:
+            step.name = f"{step.chatbot_script_id.title} - Step {step.sequence}" if step.chatbot_script_id else f"Step {step.sequence}"
 
     @api.depends('sequence')
     def _compute_triggering_answer_ids(self):
@@ -349,6 +354,6 @@ class ChatbotScriptStep(models.Model):
         return [
             Store.Many("answer_ids"),
             Store.Attr("is_last", lambda step: step._is_last_step()),
-            Store.Attr("message", lambda s: plaintext2html(s.message) if s.message else False),
+            "message",
             "step_type",
         ]
