@@ -1,5 +1,25 @@
 import { _t } from "@web/core/l10n/translation";
 
+/**
+ * - The `imageShapeDefinitions` object contains groups (`basic`, `decorative`,
+ *   `devices`, ...).
+ * - Each group has `subgroups` (e.g., `geometrics`, `geometrics_rounded`, ...).
+ * - Each key inside the `shapes` object corresponds to the image asset
+ *   that will be used for preview in the UI.
+ *
+ *  - `selectLabel`   : Localized name shown in the dropdown/selector.
+ *  - `transform`     : If `false`, disables shape transformation.
+ *  - `togglableRatio`: If `true`, allows toggling aspect ratio while applying
+ *                      the shape.
+ *  - `animated`      : If `true`, the shape supports animation in the UI.
+ *  - `imgSize`       : Defines a fixed ratio for device frames.
+ *  - `className`     : CSS class applied directly to the `<img>` tag to render
+ *                      the shape.
+ *                      If `className` is provided, the shape will be rendered
+ *                      with CSS only, and no SVG will be generated for it.
+ *  - `isTechnical`   : Marks shapes used internally (not exposed directly to
+ *                      the user).
+ */
 export const imageShapeDefinitions = {
     basic: {
         label: _t("Basic"),
@@ -122,6 +142,7 @@ export const imageShapeDefinitions = {
                         selectLabel: _t("Circle"),
                         transform: false,
                         togglableRatio: true,
+                        className: "rounded-circle",
                     },
                     "html_builder/geometric_round/geo_round_square": {
                         selectLabel: _t("Square (R)"),

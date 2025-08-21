@@ -28,6 +28,7 @@ export function mockImageRequests() {
             },
         }));
         onRpcReal("/html_builder/static/image_shapes/geometric/geo_shuriken.svg");
+        onRpcReal("/html_builder/static/image_shapes/geometric_round/geo_round_circle.svg");
         onRpcReal("/html_builder/static/image_shapes/pattern/pattern_wave_4.svg");
         onRpcReal("/html_builder/static/image_shapes/geometric/geo_tetris.svg");
         onRpcReal("/web/image/website.s_text_image_default_image");
