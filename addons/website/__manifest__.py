@@ -465,6 +465,14 @@
         'pricing': ['s_comparisons'],
         'privacy_policy': ['s_faq_collapse'],
     },
+    'configurator_snippets_addons': {
+        # Example for themes integrating addons snippets in existing website pages.
+        # 'website_sale': {
+        #     'homepage': [
+        #         ('website_sale.s_dynamic_snippet_products', 'after', 's_text_image'),
+        #     ],
+        # },
+    },
     'new_page_templates': {
         'basic': {
             '1': ['s_text_block_h1', 's_text_block', 's_image_text', 's_text_image'],

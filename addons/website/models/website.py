@@ -485,12 +485,49 @@ class Website(models.Model):
     def get_cta_data(self, website_purpose, website_type):
         return {'cta_btn_text': False, 'cta_btn_href': '/contactus'}
 
+    def _get_snippet_view_key(self, snippet, page_code):
+        if '.' in snippet:
+            return snippet
+        return f'website.configurator_{page_code}_{snippet}'
+
+    def _apply_configurator_snippet_defaults(self, snippet, el):
+        """Set default values for dynamic snippets to completely load via configurator."""
+        return
+
     @api.model
     def get_theme_configurator_snippets(self, theme_name):
-        return {
+        configurator_snippets = {
             **get_manifest('website')['configurator_snippets'],
             **get_manifest(theme_name).get('configurator_snippets', {}),
         }
+        configurator_snippets_addons = {
+            **get_manifest('website').get('configurator_snippets_addons', {}),
+            **get_manifest(theme_name).get('configurator_snippets_addons', {}),
+        }
+
+        if not configurator_snippets_addons:
+            return configurator_snippets
+
+        installed_modules = self.env['ir.module.module']._installed()
+
+        for module_name, module_addon in configurator_snippets_addons.items():
+            if module_name not in installed_modules:
+                continue
+            for page, snippets_to_insert in module_addon.items():
+                snippet_list = configurator_snippets.setdefault(page, [])
+                for snippet_name, position, target in snippets_to_insert:
+                    if snippet_name in snippet_list:
+                        continue
+                    try:
+                        snippet_idx = snippet_list.index(target) + (position == 'after')
+                        snippet_list.insert(snippet_idx, snippet_name)
+                    except ValueError:
+                        logger.error(
+                            "Skipping snippet '%s' because the target snippet is misconfigured.",
+                            snippet_name,
+                        )
+
+        return configurator_snippets
 
     def configurator_set_menu_links(self, menu_company, module_data):
         menus = self.env['website.menu'].search([('url', 'in', list(module_data.keys())), ('website_id', '=', self.id)])
@@ -854,7 +891,8 @@ class Website(models.Model):
         for page_code in requested_pages - {'privacy_policy'}:
             snippet_list = configurator_snippets.get(page_code, [])
             for snippet in snippet_list:
-                render, placeholders = _render_snippet(f'website.configurator_{page_code}_{snippet}')
+                snippet_key = website._get_snippet_view_key(snippet, page_code)
+                render, placeholders = _render_snippet(snippet_key)
                 for placeholder in placeholders:
                     generated_content[placeholder] = ''
         if text_must_be_translated_for_openai:
@@ -949,7 +987,8 @@ class Website(models.Model):
             nb_snippets = len(snippet_list)
             for i, snippet in enumerate(snippet_list, start=1):
                 try:
-                    render, placeholders = _render_snippet(f'website.configurator_{page_code}_{snippet}')
+                    snippet_key = website._get_snippet_view_key(snippet, page_code)
+                    render, placeholders = _render_snippet(snippet_key)
                     # Fill rendered block with AI text
                     render = xml_translate(_format_replacement, render)
 
@@ -958,6 +997,8 @@ class Website(models.Model):
                     # Add the data-snippet attribute to identify the snippet
                     # for compatibility code
                     el.attrib['data-snippet'] = snippet
+
+                    website._apply_configurator_snippet_defaults(snippet, el)
 
                     # Remove the previews needed for the snippets dialog
                     dialog_preview_els = el.find_class('s_dialog_preview')

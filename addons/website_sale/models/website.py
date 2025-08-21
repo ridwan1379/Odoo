@@ -931,3 +931,21 @@ class Website(models.Model):
             path_parts.pop(2)
             canonical_url = canonical_url.replace(path='/'.join(path_parts))
         return canonical_url.to_url()
+
+    # Example of website configurator overrides
+    # def _apply_configurator_snippet_defaults(self, snippet, el):
+    #     super()._apply_configurator_snippet_defaults(snippet, el)
+    #     if snippet != 'website_sale.s_dynamic_snippet_products':
+    #         return
+
+    #     filter_record = self.env.ref('website_sale.dynamic_filter_newest_products')
+    #     el.attrib.update({
+    #         'data-filter-id': str(filter_record.id),
+    #         'data-template-key': (
+    #             'website_sale.dynamic_filter_template_product_product_borderless_1'
+    #         ),
+    #         'data-number-of-records': str(filter_record.limit),
+    #         'data-carousel-interval': '5000',
+    #         'data-product-category-id': 'all',
+    #         'data-show-variants': 'true',
+    #     })
