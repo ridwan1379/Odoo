@@ -35,6 +35,8 @@ export class SelectMany2X extends Component {
             element: { type: Object, shape: { id: [Number, String], "*": true } },
         },
         select: Function,
+        preview: { type: Function, optional: true },
+        revert: { type: Function, optional: true },
         closeOnEnterKey: { type: Boolean, optional: true },
         message: { type: String, optional: true },
         create: { type: Function, optional: true },

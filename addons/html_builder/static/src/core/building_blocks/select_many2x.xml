@@ -15,6 +15,14 @@
         togglerClass="'o-hb-selectMany2X-toggle btn-secondary'"
     >
         <t t-out="props.message"/>
+        <t t-set-slot="choice" t-slot-scope="choice">
+            <div 
+                class="o_select_menu_item_label text-wrap"
+                t-esc="choice.data.label || choice.data.value"
+                t-on-pointerenter="() => this.props.preview?.(choice.data.value)"
+                t-on-pointerleave="() => this.props.revert?.()"
+            />
+        </t>
         <t t-set-slot="bottomArea" t-slot-scope="select">
             <a
                 t-if="state.hasMore"
