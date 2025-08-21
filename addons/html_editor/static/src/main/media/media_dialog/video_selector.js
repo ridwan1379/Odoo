@@ -57,8 +57,15 @@ export class VideoSelector extends Component {
             dailymotion: "dailymotion",
             vimeo: "vimeo",
             youku: "youku",
+            instagram: "instagram",
+            facebook: "facebook",
         };
 
+        this.verticalSupported = [
+            this.PLATFORMS.youtube,
+            this.PLATFORMS.instagram,
+            this.PLATFORMS.facebook,
+        ];
         this.OPTIONS = {
             autoplay: {
                 label: _t("Autoplay"),
@@ -110,6 +117,7 @@ export class VideoSelector extends Component {
             platform: null,
             vimeoPreviews: [],
             errorMessage: "",
+            isVertical: false,
         });
         this.urlInputRef = useRef("url-input");
 
@@ -131,6 +139,7 @@ export class VideoSelector extends Component {
                         return;
                     }
 
+                    this.state.isVertical = this.props.media.dataset.isVertical === "true";
                     this.state.options = this.state.options.map((option) => {
                         const { urlParameter } = this.OPTIONS[option.id];
                         return { ...option, value: src.indexOf(urlParameter) >= 0 };
@@ -161,6 +170,11 @@ export class VideoSelector extends Component {
             }
             return option;
         });
+        await this.updateVideo();
+    }
+
+    async onChangeIsVertical() {
+        this.state.isVertical = !this.state.isVertical;
         await this.updateVideo();
     }
 
@@ -210,6 +224,8 @@ export class VideoSelector extends Component {
             platform,
         } = await this._getVideoURLData(url, options);
 
+        // not a URL based options, that's why manually assigned.
+        params.isVertical = this.state.isVertical;
         if (!src) {
             this.state.errorMessage = _t("The provided url is not valid");
         } else if (!platform) {
@@ -260,10 +276,15 @@ export class VideoSelector extends Component {
         return selectedMedia.map((video) => {
             const div = document.createElement("div");
             div.dataset.oeExpression = video.src;
-            div.innerHTML =
-                '<div class="css_editable_mode_display"></div>' +
-                '<div class="media_iframe_video_size" contenteditable="false"></div>' +
-                '<iframe frameborder="0" contenteditable="false" allowfullscreen="allowfullscreen"></iframe>';
+            div.dataset.isVertical = video.params.isVertical;
+            const isVerticalClass = video.params.isVertical
+                ? "media_iframe_video_size_for_vertical"
+                : "media_iframe_video_size";
+            div.innerHTML = `
+                <div class="css_editable_mode_display"></div>
+                <div class="${isVerticalClass}" contenteditable="false"></div>
+                <iframe loading="lazy" frameborder="0" contenteditable="false" allowfullscreen="allowfullscreen"></iframe>
+            `;
 
             div.querySelector("iframe").src = video.src;
             return div;
