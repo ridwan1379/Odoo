@@ -16,6 +16,8 @@ import { isProtected, isProtecting } from "@html_editor/utils/dom_info";
  * @typedef { Object } SplitShared
  * @property { SplitPlugin['isUnsplittable'] } isUnsplittable
  * @property { SplitPlugin['splitAroundUntil'] } splitAroundUntil
+ * @property { SplitPlugin['splitAfterUntil'] } splitAfterUntil
+ * @property { SplitPlugin['splitBeforeUntil'] } splitBeforeUntil
  * @property { SplitPlugin['splitBlock'] } splitBlock
  * @property { SplitPlugin['splitBlockNode'] } splitBlockNode
  * @property { SplitPlugin['splitElement'] } splitElement
@@ -32,6 +34,8 @@ export class SplitPlugin extends Plugin {
         "splitElementBlock",
         "splitElement",
         "splitAroundUntil",
+        "splitAfterUntil",
+        "splitBeforeUntil",
         "splitSelection",
         "isUnsplittable",
     ];
@@ -230,34 +234,60 @@ export class SplitPlugin extends Plugin {
      */
     splitAroundUntil(elements, limitAncestor) {
         elements = Array.isArray(elements) ? elements : [elements];
-        const firstNode = elements[0];
-        const lastNode = elements[elements.length - 1];
-        if ([firstNode, lastNode].includes(limitAncestor)) {
-            return limitAncestor;
+        limitAncestor = this.splitAfterUntil(elements.at(-1), limitAncestor) || limitAncestor;
+        return this.splitBeforeUntil(elements[0], limitAncestor) || limitAncestor;
+    }
+    /**
+     * Split after the given element, until a given ancestor (included).
+     * Elements will be removed in the process so caution is advised in dealing
+     * with their references. Returns the new split root element that is a clone
+     * of limitAncestor or null if no split occured.
+     *
+     * @param {Node} element
+     * @param {HTMLElement} limitAncestor
+     * @returns { Node? }
+     */
+    splitAfterUntil(element, limitAncestor) {
+        let after = element.nextSibling;
+        while (!after && element !== limitAncestor) {
+            element = element.parentElement;
+            after = element.nextSibling;
         }
-        let before = firstNode.previousSibling;
-        let after = lastNode.nextSibling;
-        let beforeSplit, afterSplit;
-        if (!before && !after && elements[0] !== limitAncestor) {
-            return this.splitAroundUntil(elements[0].parentElement, limitAncestor);
+        if (element === limitAncestor) {
+            return null;
         }
-        // Split up ancestors up to font
-        while (after && after.parentElement !== limitAncestor) {
+        let afterSplit;
+        while (after.parentElement !== limitAncestor) {
             afterSplit = this.splitElement(after.parentElement, childNodeIndex(after))[0];
             after = afterSplit.nextSibling;
         }
-        if (after) {
-            afterSplit = this.splitElement(limitAncestor, childNodeIndex(after))[0];
-            limitAncestor = afterSplit;
+        return this.splitElement(limitAncestor, childNodeIndex(after))[0];
+    }
+    /**
+     * Split before the given element, until a given ancestor (included).
+     * Elements will be removed in the process so caution is advised in dealing
+     * with their references. Returns the new split root element that is a clone
+     * of limitAncestor or null if no split occured.
+     *
+     * @param {Node} element
+     * @param {HTMLElement} limitAncestor
+     * @returns { Node? }
+     */
+    splitBeforeUntil(element, limitAncestor) {
+        let before = element.previousSibling;
+        while (!before && element !== limitAncestor) {
+            element = element.parentElement;
+            before = element.previousSibling;
         }
-        while (before && before.parentElement !== limitAncestor) {
+        if (element === limitAncestor) {
+            return null;
+        }
+        let beforeSplit;
+        while (before.parentElement !== limitAncestor) {
             beforeSplit = this.splitElement(before.parentElement, childNodeIndex(before) + 1)[1];
             before = beforeSplit.previousSibling;
         }
-        if (before) {
-            beforeSplit = this.splitElement(limitAncestor, childNodeIndex(before) + 1)[1];
-        }
-        return beforeSplit || afterSplit || limitAncestor;
+        return this.splitElement(limitAncestor, childNodeIndex(before) + 1)[1];
     }
 
     splitSelection() {
