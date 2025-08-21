@@ -29,6 +29,37 @@ class TestWorkeEntryHolidaysWorkEntry(TestWorkEntryHolidaysBase):
             'wage': 1000,
             'date_generated_from': cls.end.date() + relativedelta(days=5),
         })
+        cls.calendar_leave_type = cls.env['hr.leave.type'].create({
+            'name': 'Calendar Type Time Off',
+            'requires_allocation': False,
+            'duration_count': 'calendar',
+            'work_entry_type_id': cls.work_entry_type_leave.id,
+        })
+        cls.public_leave_work_entry_type = cls.env['hr.work.entry.type'].create({
+            'name': 'Public Leave Work Entry',
+            'is_leave': True,
+            'code': 'PUBLICLEAVE100',
+        })
+
+    def assert_work_entry_type(self, work_entry_create_vals, work_entry_type, expected_count=None):
+        """
+        Assert that all work entries have the given work_entry_type.
+        Optionally checks for an expected count of such entries.
+        """
+        actual_count = sum(work_entry['work_entry_type_id'] == work_entry_type.id
+                        for work_entry in work_entry_create_vals)
+
+        if expected_count is None:
+            self.assertEqual(
+                actual_count, len(work_entry_create_vals),
+                f"All work entries should be of type {work_entry_type.name}."
+            )
+        else:
+            self.assertEqual(
+                actual_count, expected_count,
+                f"Expected {expected_count} work entries of type {work_entry_type.name}, "
+                f"but got {actual_count}."
+            )
 
     def test_time_week_leave_work_entry(self):
         # /!\ this is a week day => it exists an calendar attendance at this time
@@ -127,3 +158,141 @@ class TestWorkeEntryHolidaysWorkEntry(TestWorkEntryHolidaysBase):
 
         public_holiday_work_entry = work_entries.filtered(lambda we: we.work_entry_type_id == work_entry_type_holiday)
         self.assertEqual(len(public_holiday_work_entry.leave_id), 0, "Public holiday work entry should not have leave_id")
+
+    def test_work_entries_with_calendar_duration_type_leave(self):
+        """
+        Test Case:
+        Verify that when an employee takes a leave of type 'calendar duration',
+        work entries are generated for both working and non-working days.
+
+        Expected Behavior:
+        - Leave duration: 2nd Oct to 5th Oct (4 days).
+        - Since it's calendar-based, entries should include:
+        * 4 entries for working days.
+        * 2 entries for non-working days (weekend).
+        - Total = 6 work entries, all of type 'leave'.
+        """
+        leave = self.env['hr.leave'].create({
+            'name': 'Calendar type leave',
+            'employee_id': self.richard_emp.id,
+            'holiday_status_id': self.calendar_leave_type.id,
+            'request_date_from': date(2015, 10, 2),
+            'request_date_to': date(2015, 10, 5),
+        })
+
+        leave.action_approve()
+        work_entry_create_vals = self.richard_emp.version_id._get_version_work_entries_values(
+            datetime(2015, 10, 2),
+            datetime(2015, 10, 5, 23, 59, 59),
+        )
+        self.assertEqual(len(work_entry_create_vals), 6, 'Should have generated 6 work entries.')
+        self.assert_work_entry_type(work_entry_create_vals, self.work_entry_type_leave)
+
+    def test_work_entries_with_working_duration_type_leave(self):
+        """
+        Test Case:
+        Verify that when an employee takes a leave of type 'working duration',
+        work entries are only created for actual working days, excluding weekends.
+
+        Expected Behavior:
+        - Leave duration: 2nd Oct to 5th Oct (4 days).
+        - Since it's working-days only:
+        * 4 entries should be generated (working days only).
+        - Total = 4 work entries, all of type 'leave'.
+        """
+        self.calendar_leave_type.duration_count = 'working'
+        leave = self.env['hr.leave'].create({
+            'name': 'Working type leave',
+            'employee_id': self.richard_emp.id,
+            'holiday_status_id': self.calendar_leave_type.id,
+            'request_date_from': date(2015, 10, 2),
+            'request_date_to': date(2015, 10, 5),
+        })
+
+        leave.action_approve()
+        work_entry_create_vals = self.richard_emp.version_id._get_version_work_entries_values(
+            datetime(2015, 10, 2),
+            datetime(2015, 10, 5, 23, 59, 59),
+        )
+        self.assertEqual(len(work_entry_create_vals), 4, 'Should have generated 4 work entries.')
+        self.assert_work_entry_type(work_entry_create_vals, self.work_entry_type_leave)
+
+    def test_work_entries_calendar_type_leave_with_public_holidays(self):
+        """
+        Test Case:
+        Verify work entry generation when calendar-based leave overlaps with
+        a public holiday.
+
+        Expected Behavior:
+        - Leave duration: 13th Oct to 15th Oct (3 days).
+        - 14th Oct is a public holiday.
+        - Work entries should include:
+        * 4 entries for working days (13th, 15th).
+        * 2 entries for the public holiday (14th), but with 'public holiday' type.
+        - Total = 6 work entries.
+        - Exactly 2 should be of type 'public holiday'.
+        """
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Public Holiday',
+            'date_from': datetime(2015, 10, 14, 0, 0, 0),
+            'date_to': datetime(2015, 10, 14, 23, 59, 59),
+            'work_entry_type_id': self.public_leave_work_entry_type.id,
+        })
+
+        leave = self.env['hr.leave'].create({
+            'name': 'Calendar type leave',
+            'employee_id': self.richard_emp.id,
+            'holiday_status_id': self.calendar_leave_type.id,
+            'request_date_from': date(2015, 10, 13),
+            'request_date_to': date(2015, 10, 15),
+        })
+
+        leave.action_approve()
+        self.assertEqual(leave.number_of_days, 3, 'Created leave should be 3 days long')
+        work_entry_create_vals = self.richard_emp.version_id._get_version_work_entries_values(
+            datetime(2015, 10, 13),
+            datetime(2015, 10, 15, 23, 59, 59),
+        )
+        self.assertEqual(len(work_entry_create_vals), 6, 'Should have generated 6 work entries.')
+        self.assert_work_entry_type(work_entry_create_vals, self.public_leave_work_entry_type, 2)
+
+    def test_work_entries_calendar_type_leave_with_public_holidays_and_non_working_days(self):
+        """
+        Test Case:
+        Verify work entry generation when calendar-based leave spans over
+        working days, non-working days, and a public holiday.
+
+        Expected Behavior:
+        - Leave duration: 1st Oct to 5th Oct (5 days).
+        - 2nd Oct is a public holiday.
+        - 3rd and 4th Oct are non-working days (weekend).
+        - Work entries should include:
+        * 4 entries for working days (1st, 5th).
+        * 2 entries for weekend (3rd, 4th).
+        * 2 entries for the public holiday (2nd), with 'public holiday' type.
+        - Total = 8 work entries.
+        - Exactly 2 should be of type 'public holiday'.
+        """
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Public Holiday',
+            'date_from': datetime(2015, 10, 2, 0, 0, 0),
+            'date_to': datetime(2015, 10, 2, 23, 59, 59),
+            'work_entry_type_id': self.public_leave_work_entry_type.id,
+        })
+
+        leave = self.env['hr.leave'].create({
+            'name': 'Calendar type leave',
+            'employee_id': self.richard_emp.id,
+            'holiday_status_id': self.calendar_leave_type.id,
+            'request_date_from': date(2015, 10, 1),
+            'request_date_to': date(2015, 10, 5),
+        })
+
+        leave.action_approve()
+        self.assertEqual(leave.number_of_days, 5, 'Created leave should be 5 days long')
+        work_entry_create_vals = self.richard_emp.version_id._get_version_work_entries_values(
+            datetime(2015, 10, 1),
+            datetime(2015, 10, 5, 23, 59, 59),
+        )
+        self.assertEqual(len(work_entry_create_vals), 8, 'Should have generated 8 work entries.')
+        self.assert_work_entry_type(work_entry_create_vals, self.public_leave_work_entry_type, 2)
