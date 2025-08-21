@@ -56,7 +56,17 @@ registry.category("web_tour.tours").add("discuss_channel_public_tour.js", {
             },
         },
         {
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
             trigger: '.o-mail-AttachmentContainer[title="text.txt"]:not(.o-isUploading)',
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+            trigger: ".o-mail-AttachmentCard:not(.o-isUploading)", // waiting the attachment to be uploaded
+        },
+        {
+            content: "Check the text attachment is listed",
+            trigger: '.o-mail-AttachmentCard[title="text.txt"]',
+=======
+            trigger: ".o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt)",
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
         },
         {
             content: "Add an image file in composer",
@@ -78,7 +88,17 @@ registry.category("web_tour.tours").add("discuss_channel_public_tour.js", {
             },
         },
         {
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
             trigger: '.o-mail-AttachmentContainer[title="image.png"]:not(.o-isUploading)',
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+            trigger: ".o-mail-AttachmentImage:not(.o-isUploading)",
+        },
+        {
+            content: "Check the image attachment is listed",
+            trigger: '.o-mail-AttachmentImage[title="image.png"]',
+=======
+            trigger: '.o-mail-AttachmentImage:not(.o-isUploading)[title="image.png"]',
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
             async run() {
                 /** @type {import("models").Store} */
                 const store = odoo.__WOWL_DEBUG__.root.env.services["mail.store"];
@@ -175,6 +195,7 @@ registry.category("web_tour.tours").add("discuss_channel_public_tour.js", {
             },
         },
         {
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
             trigger:
                 ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:not(.o-isUploading)", // waiting the attachment to be uploaded
         },
@@ -182,6 +203,16 @@ registry.category("web_tour.tours").add("discuss_channel_public_tour.js", {
             content: "Check the earlier provided extra attachment is listed",
             trigger:
                 '.o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer[title="extra.txt"]',
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+            trigger: ".o-mail-Message .o-mail-Composer .o-mail-AttachmentCard:not(.o-isUploading)", // waiting the attachment to be uploaded
+        },
+        {
+            content: "Check the earlier provided extra attachment is listed",
+            trigger: '.o-mail-Message .o-mail-Composer .o-mail-AttachmentCard[title="extra.txt"]',
+=======
+            trigger:
+                ".o-mail-Message .o-mail-Composer .o-mail-AttachmentCard:not(.o-isUploading):contains(extra.txt)",
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
         },
         {
             content: "Save edited message",

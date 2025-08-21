@@ -32,9 +32,15 @@ test("internal users can upload file to temporary thread", async () => {
     await click(".o-mail-Composer button[title='More Actions']");
     await contains(".dropdown-item:contains('Attach files')");
     await inputFiles(".o-mail-Composer .o_input_file", [file]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer", { text: "text.txt", contains: [".fa-check"] });
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard", { text: "text.txt", contains: [".fa-check"] });
+=======
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt) .fa-check");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await triggerHotkey("Enter");
-    await contains(".o-mail-Message .o-mail-AttachmentCard", { text: "text.txt" });
+    await contains(".o-mail-Message .o-mail-AttachmentCard:contains(text.txt)");
 });
 
 test("Conversation name is operator livechat user name", async () => {

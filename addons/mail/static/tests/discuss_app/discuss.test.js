@@ -1799,8 +1799,16 @@ test("warning on send with shortcut when attempting to post message with still-u
     const file = new File(["hello, world"], "text.txt", { type: "text/plain" });
     await insertText(".o-mail-Composer-input", "Dummy Message");
     await editInput(document.body, ".o-mail-Composer input[type=file]", [file]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentCard");
     await contains(".o-mail-AttachmentContainer .fa.fa-circle-o-notch");
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard");
+    await contains(".o-mail-AttachmentCard .fa.fa-circle-o-notch");
+=======
+    await contains(".o-mail-AttachmentCard.o-isUploading:contains(text.txt) .fa.fa-circle-o-notch");
+    await contains(".o-mail-Composer button[title='Send']:disabled");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await press("Enter"); // Try to send message
     await contains(".o_notification", { text: "Please wait while the file is uploading." });
 });
@@ -1814,7 +1822,9 @@ test("post attachment-only message shows optimistically the new message with att
     await contains(".o-mail-Composer input[type=file]");
     const file = new File(["hello, world"], "text.txt", { type: "text/plain" });
     await editInput(document.body, ".o-mail-Composer input[type=file]", [file]);
-    await contains(".o-mail-AttachmentCard:not(:has(.fa.fa-circle-o-notch)):contains('text.txt')");
+    await contains(
+        ".o-mail-AttachmentCard:not(.o-isUploading):contains('text.txt'):not(:has(.fa.fa-circle-o-notch))"
+    );
     await press("Enter");
     await contains(".o-mail-Message");
     await contains(".o-mail-Message .o-mail-AttachmentCard:contains('text.txt')");
@@ -1943,7 +1953,16 @@ test("composer state: attachments save and restore", async () => {
         ".o-mail-Composer:has(textarea[placeholder='Message #General…']) input[type=file]",
         [file]
     );
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-Composer .o-mail-AttachmentContainer:not(.o-isUploading)");
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-Composer .o-mail-AttachmentCard:not(.o-isUploading)");
+=======
+    await contains(
+        ".o-mail-Composer .o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt)"
+    );
+    await contains(".o-mail-Composer .o-mail-AttachmentCard");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     // Switch to #special
     await click("button", { text: "Special" });
     // Attach files in a message for #special
@@ -1960,13 +1979,20 @@ test("composer state: attachments save and restore", async () => {
         ".o-mail-Composer:has(textarea[placeholder='Message #Special…']) input[type=file]",
         files
     );
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-Composer .o-mail-AttachmentContainer:not(.o-isUploading)", {
         count: 3,
     });
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-Composer .o-mail-AttachmentCard:not(.o-isUploading)", { count: 3 });
+=======
+    await contains(".o-mail-Composer .o-mail-AttachmentCard:not(.o-isUploading)", { count: 3 });
+    await contains(".o-mail-Composer .o-mail-AttachmentCard", { count: 3 });
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     // Switch back to #general
     await click("button", { text: "General" });
     await contains(".o-mail-Composer .o-mail-AttachmentCard");
-    await contains(".o-mail-AttachmentCard", { text: "text.txt" });
+    await contains(".o-mail-Composer .o-mail-AttachmentCard:contains(text.txt)");
     // Switch back to #special
     await click("button", { text: "Special" });
     await contains(".o-mail-Composer .o-mail-AttachmentCard", { count: 3 });

@@ -131,7 +131,15 @@ test("Adding attachments", async () => {
         attachment_ids: [attachmentId],
         message_id: messageId,
     });
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer", { target: env2, text: "test.txt" });
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard", { target: env2, text: "test.txt" });
+=======
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading):contains(test.txt)", {
+        target: env2,
+    });
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
 });
 
 test("Remove attachment from message", async () => {

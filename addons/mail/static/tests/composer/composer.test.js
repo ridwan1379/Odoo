@@ -627,11 +627,11 @@ test("composer: drop attachments", async () => {
     await contains(".o-mail-AttachmentCard", { count: 0 });
     await dropFiles(".o-Dropzone", files);
     await contains(".o-Dropzone", { count: 0 });
-    await contains(".o-mail-AttachmentCard", { count: 2 });
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading)", { count: 2 });
     const extraFiles = [text3];
     await dragenterFiles(".o-mail-Composer-input", extraFiles);
     await dropFiles(".o-Dropzone", extraFiles);
-    await contains(".o-mail-AttachmentCard", { count: 3 });
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading)", { count: 3 });
 });
 
 test("composer: add an attachment", async () => {
@@ -641,9 +641,17 @@ test("composer: add an attachment", async () => {
     await start();
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer .fa-check");
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard .fa-check");
+=======
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt) .fa-check");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await contains(".o-mail-Composer-footer .o-mail-AttachmentList");
-    await contains(".o-mail-Composer-footer .o-mail-AttachmentList .o-mail-AttachmentCard");
+    await contains(
+        ".o-mail-Composer-footer .o-mail-AttachmentList .o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt)"
+    );
 });
 
 test("composer: add an attachment in reply to message in history", async () => {
@@ -665,9 +673,17 @@ test("composer: add an attachment in reply to message in history", async () => {
     await openDiscuss("mail.box_history");
     await click("[title='Reply']");
     await inputFiles(".o-mail-Composer .o_input_file", [text]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer .fa-check");
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard .fa-check");
+=======
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt) .fa-check");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await contains(".o-mail-Composer-footer .o-mail-AttachmentList");
-    await contains(".o-mail-Composer-footer .o-mail-AttachmentList .o-mail-AttachmentCard");
+    await contains(
+        ".o-mail-Composer-footer .o-mail-AttachmentList .o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt)"
+    );
 });
 
 test("composer: send button is disabled if attachment upload is not finished", async () => {
@@ -679,12 +695,26 @@ test("composer: send button is disabled if attachment upload is not finished", a
     await start();
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer.o-isUploading");
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard.o-isUploading");
+=======
+    await contains(".o-mail-AttachmentCard.o-isUploading:contains(text.txt)");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await press("Enter");
     // simulates attachment finishes uploading
     attachmentUploadedDef.resolve();
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentCard");
     await contains(".o-mail-AttachmentContainer.o-isUploading", { count: 0 });
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard");
+    await contains(".o-mail-AttachmentCard.o-isUploading", { count: 0 });
+=======
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt)");
+    await contains(".o-mail-AttachmentCard.o-isUploading", { count: 0 });
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await press("Enter");
 });
 
@@ -695,10 +725,23 @@ test("remove an attachment from composer does not need any confirmation", async 
     await start();
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer .fa-check");
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard .fa-check");
+=======
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt) .fa-check");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await contains(".o-mail-Composer-footer .o-mail-AttachmentList");
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentList .o-mail-AttachmentCard");
     await click(".o-mail-Attachment-unlink");
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentList .o-mail-AttachmentCard");
+    await click(".o-mail-AttachmentCard-unlink");
+=======
+    await click(".o-mail-AttachmentCard-unlink");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await contains(".o-mail-AttachmentList .o-mail-AttachmentCard", { count: 0 });
 });
 
@@ -711,7 +754,9 @@ test("composer: paste attachments", async () => {
     await contains(".o-mail-Composer-input");
     await contains(".o-mail-AttachmentList .o-mail-AttachmentCard", { count: 0 });
     await pasteFiles(".o-mail-Composer-input", [text]);
-    await contains(".o-mail-AttachmentList .o-mail-AttachmentCard");
+    await contains(
+        ".o-mail-AttachmentList .o-mail-AttachmentCard:not(.o-isUploading):contains(text.txt)"
+    );
 });
 
 test.tags("focus required");
@@ -742,8 +787,16 @@ test("remove an uploading attachment", async () => {
     await start();
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer.o-isUploading");
     await click(".o-mail-Attachment-unlink");
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard.o-isUploading");
+    await click(".o-mail-AttachmentCard-unlink");
+=======
+    await contains(".o-mail-AttachmentCard.o-isUploading:contains(text.txt)");
+    await click(".o-mail-AttachmentCard-unlink");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await contains(".o-mail-Composer .o-mail-AttachmentCard", { count: 0 });
 });
 
@@ -756,9 +809,19 @@ test("Uploading multiple files in the composer create multiple temporary attachm
     await start();
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text1, text2]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentCard", { text: "text1.txt" });
     await contains(".o-mail-AttachmentCard", { text: "text2.txt" });
     await contains(".o-mail-AttachmentContainer div[title='Uploading']", { count: 2 });
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard", { text: "text1.txt" });
+    await contains(".o-mail-AttachmentCard", { text: "text2.txt" });
+    await contains(".o-mail-AttachmentCard-aside div[title='Uploading']", { count: 2 });
+=======
+    await contains(".o-mail-AttachmentCard.o-isUploading:contains(text1.txt)");
+    await contains(".o-mail-AttachmentCard.o-isUploading:contains(text2.txt)");
+    await contains(".o-mail-AttachmentCard-aside div[title='Uploading']", { count: 2 });
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
 });
 
 test("[technical] does not crash when an attachment is removed before its upload starts", async () => {
@@ -775,14 +838,32 @@ test("[technical] does not crash when an attachment is removed before its upload
     await start();
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text1, text2]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer.o-isUploading", { text: "text1.txt" });
     await click(".o-mail-Attachment-unlink", {
         parent: [".o-mail-AttachmentContainer.o-isUploading", { text: "text2.txt" }],
     });
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard.o-isUploading", { text: "text1.txt" });
+    await click(".o-mail-AttachmentCard-unlink", {
+        parent: [".o-mail-AttachmentCard.o-isUploading", { text: "text2.txt" }],
+    });
+=======
+    await contains(".o-mail-AttachmentCard.o-isUploading:contains(text1.txt)");
+    await click(
+        ".o-mail-AttachmentCard.o-isUploading:contains(text2.txt) .o-mail-AttachmentCard-unlink"
+    );
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
     await contains(".o-mail-AttachmentCard", { count: 0, text: "text2.txt" });
     // Simulates the completion of the upload of the first attachment
     uploadDef.resolve();
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer:not(.o-isUploading)", { text: "text1.txt" });
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading)", { text: "text1.txt" });
+=======
+    await contains(".o-mail-AttachmentCard:not(.o-isUploading):contains(text1.txt)");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
 });
 
 test("Message is sent only once when pressing enter twice in a row", async () => {

@@ -37,6 +37,12 @@ test("no conflicts between file uploads", async () => {
     await inputFiles(".o-mail-ChatWindow .o-mail-Composer input[type=file]", [text2]);
     await contains(".o-mail-Chatter .o-mail-AttachmentCard");
     await contains(".o-mail-ChatWindow .o-mail-AttachmentCard");
+    await contains(
+        ".o-mail-Chatter .o-mail-AttachmentCard:not(.o-isUploading):contains(text1.txt)"
+    );
+    await contains(
+        ".o-mail-ChatWindow .o-mail-AttachmentCard:not(.o-isUploading):contains(text2.txt)"
+    );
 });
 
 test("Attachment shows spinner during upload", async () => {
@@ -47,5 +53,11 @@ test("Attachment shows spinner during upload", async () => {
     await start();
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer input[type=file]", [text2]);
+<<<<<<< ffd9fcadca121f6aaaff989b5b4135da99dd8b01
     await contains(".o-mail-AttachmentContainer .fa-circle-o-notch");
+||||||| 93123d3d3355c8ac045cc445bc61d13f0561ce41
+    await contains(".o-mail-AttachmentCard .fa-circle-o-notch");
+=======
+    await contains(".o-mail-AttachmentCard.o-isUploading:contains(text2.txt) .fa-circle-o-notch");
+>>>>>>> 586049a85aa72ebca1f1e7c4f2c825b89667f6db
 });
