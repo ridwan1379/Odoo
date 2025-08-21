@@ -863,6 +863,8 @@ class ProjectProject(models.Model):
         action = super().action_view_tasks()
         action['context']['hide_partner'] = self._get_hide_partner()
         action['context']['allow_billable'] = self.allow_billable
+        if self.env.context.get('from_sale_order_action'):
+            action['context']['search_default_sale_order_id'] = self.sale_order_id.id
         return action
 
     def action_open_project_vendor_bills(self):
