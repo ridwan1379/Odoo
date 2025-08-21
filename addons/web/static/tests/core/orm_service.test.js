@@ -469,3 +469,48 @@ test("Cache: can cache a simple orm call", async () => {
     expect(await services.orm.cached.read("res.partner", [1], [])).toEqual({ name: 123 });
     expect.verifySteps(["Fetch"]);
 });
+
+test("Cache: refresh with debug mode", async () => {
+    rpc.setCache(new PersistentCache("mockRpc", 1));
+    onRpc(() => {
+        expect.step("Fetch, debug = " + String(env.debug === "1"));
+        return {
+            models: {
+                'res.partner': {
+                    fields: {}
+                }
+            },
+            views: {}
+        };
+    });
+
+    const env = await makeMockEnv();
+    const services = env.services;
+
+    const context = {
+        context: {},
+        resModel: 'res.partner',
+        views: []
+    }
+
+    const expected = {
+        fields: {},
+        relatedModels: {
+            'res.partner': {
+                fields: {}
+            }
+        },
+        views: {}
+    }
+
+    env.debug = "";
+    expect(await services.view.loadViews(context)).toEqual(expected);
+    expect(await services.view.loadViews(context)).toEqual(expected);
+    env.debug = "0";
+    expect(await services.view.loadViews(context)).toEqual(expected);
+    expect(await services.view.loadViews(context)).toEqual(expected);
+    env.debug = "1";
+    expect(await services.view.loadViews(context)).toEqual(expected);
+    expect(await services.view.loadViews(context)).toEqual(expected);
+    expect.verifySteps(["Fetch, debug = false", "Fetch, debug = true"]);
+});
