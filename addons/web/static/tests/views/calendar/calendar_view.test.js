@@ -5454,3 +5454,21 @@ test("calendar (year): tap on date switch to day scale", async () => {
     // should open a Quick create modal view in mobile on short tap on date in monthly view
     expect(".modal").toHaveCount(1);
 });
+test("calendar year view resizes correctly on window resize", async () => {
+    await mountView({
+        resModel: "event",
+        type: "calendar",
+        arch: `<calendar mode="year" date_start="start" date_stop="stop"/>`,
+    });
+    const root = queryFirst(".o_calendar_widget");
+    const originalHeight = root.style.height;
+    window.innerHeight = 900;
+    // Fake getBoundingClientRect().top for the root element
+    root.getBoundingClientRect = () => ({ top: 100 });
+    window.dispatchEvent(new window.Event("resize"));
+    await animationFrame();
+
+    // The height should be updated to window.innerHeight - top
+    expect(root.style.height).toBe("800px");
+    expect(root.style.height).not.toBe(originalHeight);
+});
