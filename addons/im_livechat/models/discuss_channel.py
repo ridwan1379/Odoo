@@ -128,6 +128,12 @@ class DiscussChannel(models.Model):
         compute="_compute_livechat_outcome",
         store=True,
     )
+    livechat_channel_tag_ids = fields.Many2many(
+        "im_livechat.channel.tag",
+        "discuss_channel_livechat_channel_tag_rel",
+        string="Live Chat Channel Tags",
+        help="Tags to qualify the conversation.",
+    )
     livechat_start_hour = fields.Float(
         "Session Start Hour", compute="_compute_livechat_start_hour", store=True
     )
@@ -399,6 +405,7 @@ class DiscussChannel(models.Model):
             Store.Attr("livechat_note", predicate=is_livechat_channel),
             Store.Attr("livechat_status", predicate=is_livechat_channel),
             Store.Many("livechat_expertise_ids", ["name"], predicate=is_livechat_channel),
+            Store.Many("livechat_channel_tag_ids", ["name", "color"], predicate=is_livechat_channel),
         ])
         return field_names
 
@@ -430,6 +437,7 @@ class DiscussChannel(models.Model):
                 Store.Attr("livechat_outcome", predicate=is_livechat_channel),
                 Store.Attr("livechat_status", predicate=is_livechat_channel),
                 Store.Many("livechat_expertise_ids", ["name"], predicate=is_livechat_channel),
+                Store.Many("livechat_channel_tag_ids", ["name", "color"], predicate=is_livechat_channel),
             ])
         return super()._to_store_defaults(target) + fields
 

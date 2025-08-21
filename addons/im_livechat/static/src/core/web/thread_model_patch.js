@@ -10,6 +10,7 @@ patch(Thread.prototype, {
     setup() {
         super.setup();
         this.hasFetchedLivechatSessionData = false;
+        this.livechat_channel_tag_ids = fields.Many("im_livechat.channel.tag");
         this.livechat_status = undefined;
         this.livechat_note = fields.Html();
         this.livechatNoteText = fields.Attr(undefined, {
