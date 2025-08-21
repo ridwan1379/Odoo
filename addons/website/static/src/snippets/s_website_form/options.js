@@ -50,7 +50,7 @@ const authorizedFieldsCache = {
      * @param {Object} orm
      * @returns {Promise}
      */
-    get(formEl, orm) {
+    get(formEl, orm, notification) {
         // Combine model and fields into cache key.
         const model = formEl.dataset.model_name;
         const propertyOrigins = {};
@@ -69,7 +69,23 @@ const authorizedFieldsCache = {
             this.data[cacheKey] = orm.call("ir.model", "get_authorized_fields", [
                 model,
                 propertyOrigins,
-            ]);
+            ]).then((result) => {
+                if (Object.keys(result).length === 0) {
+                    notification.add(
+                        _t(
+                            "The model “%(model)s” linked to this form is missing, possibly because it was uninstalled. " +
+                            "You can still edit this form, but end users will not be able to submit it.",
+                            { model : model }
+                        ),
+                        {
+                            title: _t("Error"),
+                            type: "danger",
+                            sticky: true,
+                        }
+                    );
+                }
+                return result;
+            });
         }
         return this.data[cacheKey];
     },
@@ -584,7 +600,7 @@ options.registry.WebsiteFormEditor = FormEditor.extend({
      */
     addActionField: function (previewMode, value, params) {
         // Remove old property fields.
-        authorizedFieldsCache.get(this.$target[0], this.orm).then((fields) => {
+        authorizedFieldsCache.get(this.$target[0], this.orm, this.notification).then((fields) => {
             for (const [fieldName, field] of Object.entries(fields)) {
                 if (field._property) {
                     for (const inputEl of this.$target[0].querySelectorAll(`[name="${fieldName}"]`)) {
@@ -736,7 +752,7 @@ options.registry.WebsiteFormEditor = FormEditor.extend({
      * @override
      */
     _renderCustomXML: function (uiFragment) {
-        if (this.modelCantChange) {
+        if (this.modelCantChange || !this.activeForm) {
             return;
         }
         // Add Action select
@@ -979,6 +995,7 @@ options.registry.WebsiteFieldEditor = FieldEditor.extend({
      * @override
      */
     init: function () {
+        this.notification = this.bindService("notification");
         this._super.apply(this, arguments);
         this.rerender = true;
         this._getVisibilityConditionCachedRecords = memoize(
@@ -1468,7 +1485,7 @@ options.registry.WebsiteFieldEditor = FieldEditor.extend({
         // Get the authorized existing fields for the form model
         // Do it on each render because of custom property fields which can
         // change depending on the project selected.
-        this.existingFields = await authorizedFieldsCache.get(this.formEl, this.orm).then((fields) => {
+        this.existingFields = await authorizedFieldsCache.get(this.formEl, this.orm, this.notification).then((fields) => {
             this.fields = {};
             for (const [fieldName, field] of Object.entries(fields)) {
                 field.name = fieldName;
