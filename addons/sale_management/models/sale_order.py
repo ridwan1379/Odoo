@@ -139,9 +139,6 @@ class SaleOrder(models.Model):
                 order._send_order_notification_mail(order.sale_order_template_id.mail_template_id)
         return res
 
-    def _recompute_prices(self):
-        super()._recompute_prices()
-
     def _can_be_edited_on_portal(self):
         self.ensure_one()
         return self.state in ('draft', 'sent')

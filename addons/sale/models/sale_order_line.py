@@ -317,7 +317,6 @@ class SaleOrderLine(models.Model):
         comodel_name='sale.order.line',
         compute='_compute_parent_id',
         store=True,
-        precompute=True,
     )  # The section or subsection this line belongs to.
     collapse_prices = fields.Boolean(
         string="Collapse Prices",

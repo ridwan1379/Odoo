@@ -18,8 +18,6 @@ class CustomerPortal(portal.CustomerPortal):
         :param bool remove: if true, 1 unit will be removed from the line
         :param float input_quantity: if specified, will be set as new line qty
         :param dict kwargs: unused parameters
-        :rtype: dict
-        :return: the new quantity of the line
         """
         try:
             order_sudo = self._document_check_access('sale.order', order_id, access_token=access_token)

@@ -14,7 +14,6 @@ class SaleOrderLine(models.Model):
         store=True,
         readonly=False,
         copy=True,
-        precompute=True,
         recursive=True,
     )
 

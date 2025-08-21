@@ -105,7 +105,7 @@ class SaleOrderTemplateLine(models.Model):
             else:
                 option.parent_id = False
 
-    @api.depends('sequence', 'parent_id.is_optional')
+    @api.depends('parent_id.is_optional')
     def _compute_is_optional(self):
         for option in self:
             if option.display_type == 'line_section':
