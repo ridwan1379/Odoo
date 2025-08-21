@@ -13,4 +13,9 @@
         </xpath>
     </template>
 
+    <template id="auth_signup.change_password" inherit_id="web.change_password">
+        <xpath expr="//div[@name='current_password']" position="after">
+            <a href="/web/reset_password/" class="btn btn-link" role="button">Forgot password?</a>
+        </xpath>
+    </template>
 </odoo>
