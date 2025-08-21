@@ -25,6 +25,13 @@ export function clickReview() {
         run: "click",
     };
 }
+export function clickSearchMoreButton() {
+    return {
+        content: "click search more button",
+        trigger: ".search-more-button>button",
+        run: "click",
+    };
+}
 export function selectFloatingOrder(index) {
     return [
         {

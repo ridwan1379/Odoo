@@ -193,6 +193,8 @@ registry.category("web_tour.tours").add("PosLoyaltyDontGrantPointsForRewardOrder
             Dialog.confirm("Open Register"),
 
             ProductScreen.clickPartnerButton(),
+            ProductScreen.inputCustomerSearchbar("Test Partner"),
+            ProductScreen.clickSearchMoreButton(),
             ProductScreen.clickCustomer("Test Partner"),
 
             ProductScreen.addOrderline("Desk Organizer", "1"),
@@ -277,6 +279,8 @@ registry.category("web_tour.tours").add("test_not_create_loyalty_card_expired_pr
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
             ProductScreen.clickPartnerButton(),
+            ProductScreen.inputCustomerSearchbar("Test Partner"),
+            ProductScreen.clickSearchMoreButton(),
             ProductScreen.clickCustomer("Test Partner"),
             ProductScreen.addOrderline("Desk Organizer", "3"),
             PosLoyalty.finalizeOrder("Cash", "15.3"),
@@ -319,6 +323,8 @@ registry.category("web_tour.tours").add("PosLoyaltyMultipleOrders", {
             // Order1: Add a product and leave the order in draft.
             ProductScreen.addOrderline("Whiteboard Pen", "2"),
             ProductScreen.clickPartnerButton(),
+            ProductScreen.inputCustomerSearchbar("Test Partner"),
+            ProductScreen.clickSearchMoreButton(),
             ProductScreen.clickCustomer("Test Partner"),
             ProductScreen.clickPayButton(),
             PaymentScreen.clickPaymentMethod("Cash"),
