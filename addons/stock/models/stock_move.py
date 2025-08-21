@@ -1407,11 +1407,11 @@ Please change the quantity done or the rounding precision of your unit of measur
             current_origins = set(picking.origin.split(',') + [False]) if picking.origin else {False}
             vals['origin'] = picking.origin
             for move in self:
-                if move.origin not in current_origins:
-                    if not vals['origin']:
-                        vals['origin'] = move.origin
-                    else:
-                        vals['origin'] += f',{move.origin}'
+                current_origins = set(filter(None, picking.origin.split(','))) if picking.origin else set()
+                new_origins = {m.origin for m in self if m.origin}
+                all_origins = current_origins | new_origins
+                if all_origins:
+                    vals['origin'] = ','.join(all_origins)
         return vals
 
     def _assign_picking_post_process(self, new=False):
