@@ -333,6 +333,7 @@ export class SelfOrder extends Reactive {
         if (device === "kiosk") {
             this.printKioskChanges(access_token);
         }
+        await this.updatePreparationChange(access_token);
     }
 
     filterPaymentMethods(pms) {
@@ -733,6 +734,22 @@ export class SelfOrder extends Reactive {
                 error,
                 this.models["pos.order"].map((order) => order.access_token)
             );
+        }
+    }
+
+    async updatePreparationChange(access_token) {
+        const order = access_token
+            ? this.models["pos.order"].find((o) => o.access_token === access_token)
+            : this.currentOrder;
+        order.updateLastOrderChange();
+        try {
+            await rpc("/pos-self-order/update-preparation-change", {
+                access_token: this.access_token,
+                order_id: order.id,
+                changes: JSON.stringify(order.last_order_preparation_change),
+            });
+        } catch (error) {
+            this.handleErrorNotification(error, [access_token]);
         }
     }
 
