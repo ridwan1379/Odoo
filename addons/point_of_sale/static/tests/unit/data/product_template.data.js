@@ -40,6 +40,17 @@ export class ProductTemplate extends models.ServerModel {
         ];
     }
 
+    get_product_info_pos() {
+        return {
+            all_prices: { tax_details: [] },
+            pricelists: [],
+            warehouses: [],
+            suppliers: [],
+            variants: [],
+            optional_products: [],
+        };
+    }
+
     _records = [
         {
             id: 1,
