@@ -1236,7 +1236,7 @@ class ProjectProject(models.Model):
             "tag": "project_template_show_notification",
             "params": {
                 "project_id": template.id,
-                "undo_method": "unlink",
+                "undo_method": "action_undo_template_and_unlink",
             },
         }
         if callbacks := self._get_template_from_project_undo_callbacks():
@@ -1271,6 +1271,10 @@ class ProjectProject(models.Model):
         self.task_ids.write({"is_template": is_template})
         if not is_template:
             self.task_ids.role_ids = False
+
+    def action_undo_template_and_unlink(self):
+        """Alias to `action_undo_convert_to_template`, kept for compatibility."""
+        return self.action_undo_convert_to_template()
 
     @api.model
     def _get_template_default_context_whitelist(self):

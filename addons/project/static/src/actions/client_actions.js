@@ -26,11 +26,18 @@ export function showTemplateUndoNotification(
                     }
                     if (res && undoMethod !== "unlink") {
                         env.services.action.doAction(res);
-                    } else if (undoMethod === "unlink") {
+                    }
+                    if (undoMethod === "unlink" || undoMethod === "action_undo_template_and_unlink") {
                         // Taking out the controller to be restored after unlinking the record
                         const restoreController =
                             env.services.action.currentController.config.breadcrumbs?.at(-2);
                         restoreController?.onSelected();
+                        if (undoMethod === "action_undo_template_and_unlink") {
+                            await env.services.orm.call(model, "unlink", [recordId]);
+                            if (res) {
+                                await env.services.action.doAction(res);
+                            }
+                        }
                     }
                     undoNotification();
                 },
