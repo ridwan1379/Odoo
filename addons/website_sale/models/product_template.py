@@ -931,3 +931,7 @@ class ProductTemplate(models.Model):
         if self.description_ecommerce:
             markup_data['description'] = text_from_html(self.description_ecommerce)
         return markup_data
+
+    @api.model
+    def _allow_publish_rating_stats(self):
+        return True
