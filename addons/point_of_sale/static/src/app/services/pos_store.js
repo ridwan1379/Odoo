@@ -534,8 +534,15 @@ export class PosStore extends WithLazyGetterTrap {
                     const orderPresetDate = DateTime.fromISO(order.preset_time);
                     const isSame = DateTime.now().hasSame(orderPresetDate, "day");
                     if (!order.preset_time || isSame) {
+<<<<<<< 7164c3e5359c731cd306cd9e13eca26e12820783
                         await this.sendOrderInPreparation(order, {
                             cancelled: true,
+||||||| a3df185d2875d5e19c9b39c62cf3dd60035a1dd4
+                        await this.checkPreparationStateAndSentOrderInPreparation(order, {
+                            cancelled: true,
+=======
+                        await this.checkPreparationStateAndSentOrderInPreparation(order, true, {
+>>>>>>> 9244fe77392aace5bff70a53c3a95bc928a5b019
                             orderDone: true,
                         });
                     }
@@ -1685,9 +1692,9 @@ export class PosStore extends WithLazyGetterTrap {
     changesToOrder(order, skipped = false, orderPreparationCategories, cancelled = false) {
         return changesToOrder(order, skipped, orderPreparationCategories, cancelled);
     }
-    async checkPreparationStateAndSentOrderInPreparation(order, cancelled = false) {
+    async checkPreparationStateAndSentOrderInPreparation(order, cancelled = false, opts = {}) {
         if (typeof order.id !== "number") {
-            return this.sendOrderInPreparation(order, cancelled);
+            return this.sendOrderInPreparation(order, { cancelled, ...opts });
         }
 
         const data = await this.data.call("pos.order", "get_preparation_change", [order.id]);
@@ -1714,7 +1721,7 @@ export class PosStore extends WithLazyGetterTrap {
             return;
         }
 
-        return this.sendOrderInPreparation(order, cancelled);
+        return this.sendOrderInPreparation(order, { cancelled, ...opts });
     }
     // Now the printer should work in PoS without restaurant
     async sendOrderInPreparation(order, opts = {}) {
@@ -1771,7 +1778,7 @@ export class PosStore extends WithLazyGetterTrap {
             this.data.network.warningTriggered = false;
             throw new ConnectionLostError();
         }
-        await this.checkPreparationStateAndSentOrderInPreparation(o, { cancelled });
+        await this.checkPreparationStateAndSentOrderInPreparation(o, cancelled);
     }
 
     getStrNotes(note) {
