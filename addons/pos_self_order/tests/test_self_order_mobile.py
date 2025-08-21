@@ -195,3 +195,37 @@ class TestSelfOrderMobile(SelfOrderCommonTest):
         last_order = self.env['pos.order'].search([], order="id desc", limit=1)
         self.assertEqual(last_order.table_id.table_number, 1)
         self.assertNotEqual(last_order.floating_order_name, "Self-Order T 1")
+
+    def test_sub_categories_products_displayed(self):
+        miscellaneous = self.env['pos.category'].search([('name', '=', 'Miscellaneous')], limit=1)
+        soda = self.env['pos.category'].create({
+            'name': 'Soda',
+            'parent_id': miscellaneous.id,
+            'sequence': 1,
+        })
+        self.env['product.product'].create({
+            'name': 'Coke in Soda',
+            'available_in_pos': True,
+            'pos_categ_ids': [(6, 0, [soda.id])],
+            'lst_price': 1.50,
+        })
+
+        # Mobile
+        self.pos_config.write({
+            'self_ordering_mode': 'mobile',
+            'self_ordering_pay_after': 'each',
+            'self_ordering_service_mode': 'table',
+            'iface_available_categ_ids': [(6, 0, [miscellaneous.id, soda.id])],
+        })
+
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, "")
+        self_route = self.pos_config._get_self_order_route()
+        self.start_tour(self_route, "test_sub_categories_products_displayed")
+
+        # Consultation
+        self.pos_config.current_session_id.action_pos_session_closing_control()
+        self.pos_config.write({'self_ordering_mode': 'consultation'})
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self_route = self.pos_config._get_self_order_route()
+        self.start_tour(self_route, "test_sub_categories_products_displayed")

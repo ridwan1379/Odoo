@@ -151,7 +151,12 @@ export class ProductListPage extends Component {
     }
 
     getProducts(category) {
-        if (this.selfOrder.kioskMode && category.child_ids?.length > 0) {
+        if (
+            (this.selfOrder.kioskMode ||
+                this.selfOrder.mobileMode ||
+                this.selfOrder.consultationMode) &&
+            category.child_ids?.length > 0
+        ) {
             return category.associatedProducts;
         }
         return this.selfOrder.productByCategIds[category.id] || [];
