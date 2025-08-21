@@ -6,6 +6,7 @@ import { Interaction } from "@web/public/interaction";
 import "@website/libs/zoomodoo/zoomodoo";
 import { ProductImageViewer } from "@website_sale/js/components/website_sale_image_viewer";
 import VariantMixin from "@website_sale/js/sale_variant_mixin";
+import { addLoadingEffect } from "@web/core/utils/ui";
 
 export const WebsiteSale = publicWidget.Widget.extend(VariantMixin, {
     selector: '.oe_website_sale',
@@ -311,6 +312,9 @@ export const WebsiteSale = publicWidget.Widget.extend(VariantMixin, {
      * @param {MouseEvent} ev
      */
     async _onClickAdd(ev) {
+        // TODO: Once this class is migrated from publicWidget.Widget to Interaction,
+        // wrap this method with `this.locked(...)` and remove the manual
+        // addLoadingEffect()
         ev.preventDefault();
         var def = () => {
             this._updateRootProduct((ev.currentTarget).closest('form'));
@@ -321,8 +325,9 @@ export const WebsiteSale = publicWidget.Widget.extend(VariantMixin, {
                 isBuyNow: isBuyNow,
                 isConfigured: isConfigured,
                 showQuantity: showQuantity,
-            });
+            }).finally(() => restoreBtnLoading());
         };
+        const restoreBtnLoading = addLoadingEffect(ev.target);
         if ($('.js_add_cart_variants').children().length) {
             return this._getCombinationInfo(ev).then(() => {
                 return !(ev.target).closest('.js_product').classList.contains('.css_not_available') ? def() : Promise.resolve();

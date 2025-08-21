@@ -6,7 +6,7 @@ import { rpc } from '@web/core/network/rpc';
 export class AddToCartSnippet extends Interaction {
     static selector = '.s_add_to_cart_btn';
     dynamicContent = {
-        _root: { 't-on-click': this.onClickAddToCartButton },
+        _root: { "t-on-click": this.locked(this.onClickAddToCartButton, true) },
     };
 
     async onClickAddToCartButton(ev) {
@@ -17,7 +17,6 @@ export class AddToCartSnippet extends Interaction {
         const isCombo = dataset.productType === 'combo';
         const showQuantity = Boolean(dataset.showQuantity);
         const action = dataset.action;
-
         if (productId) {
             const isAddToCartAllowed = await this.waitFor(rpc(
                 '/shop/product/is_add_to_cart_allowed', { product_id: productId }
@@ -31,7 +30,7 @@ export class AddToCartSnippet extends Interaction {
             }
         }
 
-        this.services['cart'].add({
+        await this.services["cart"].add({
             productTemplateId: productTemplateId,
             productId: productId,
             isCombo: isCombo,
