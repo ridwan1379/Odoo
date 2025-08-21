@@ -985,6 +985,190 @@ class TestCRMLead(TestCrmCommon):
         self.assertEqual(lead.phone, self.test_phone_data[1])
         self.assertFalse(lead.phone_sanitized)
 
+    @users('user_sales_manager')
+    def test_leads_rotting(self):
+        # create a stage with rotting days = 5
+        [stage_new, stage_proposition] = self.env['crm.stage'].create([
+            {
+                'name': 'New',
+                'sequence': 10,
+                'rotting_threshold_days': 5,
+                'is_won': False,
+            }, {
+                'name': 'Proposition',
+                'sequence': 12,
+                'rotting_threshold_days': 3,
+                'is_won': False,
+            },
+        ])
+
+        rotten_leads = self.env['crm.lead']
+        clean_leads = self.env['crm.lead']
+        close_future = datetime(2025, 1, 24, 12, 0, 0)
+        now = datetime(2025, 1, 20, 12, 0, 0)
+        close_past = datetime(2025, 1, 18, 12, 0, 0)
+        past = datetime(2025, 1, 10, 12, 0, 0)
+        last_year = datetime(2024, 1, 20, 12, 0, 0)
+
+        with self.mock_datetime_and_now(past):
+            rotten_leads += self.env['crm.lead'].create([
+                {
+                    'name': 'Opportunity',
+                    'type': 'opportunity',
+                    'stage_id': stage_new.id,
+                } for x in range(3)
+            ])
+            rotten_leads.flush_recordset(['date_last_stage_update'])  # precalculate stage update
+
+        with self.mock_datetime_and_now(close_past):
+            clean_leads += self.env['crm.lead'].create({
+                'name': 'Fresh Opportuniy',
+                'type': 'opportunity',
+                'stage_id': stage_new.id,
+            })
+            clean_leads.flush_recordset(['date_last_stage_update'])  # precalculate stage update
+        with self.mock_datetime_and_now(last_year):
+            clean_leads += self.env['crm.lead'].create({
+                'name': 'Opportuniy in Won Stage',
+                'type': 'opportunity',
+                'stage_id': self.stage_gen_won.id,
+            })
+            clean_leads.flush_recordset(['date_last_stage_update'])  # precalculate stage update
+
+        with self.mock_datetime_and_now(now):
+            for lead in rotten_leads:
+                self.assertTrue(lead.is_rotting)
+                self.assertEqual(lead.rotting_days, 10)
+            for lead in clean_leads:
+                self.assertFalse(lead.is_rotting)
+                self.assertEqual(lead.rotting_days, 0)
+
+            rotten_leads_iterator = iter(rotten_leads)
+
+            lead_edited = next(rotten_leads_iterator)
+            lead_edited.name = 'Edited Opportunity'
+            self.assertTrue(
+                lead_edited.is_rotting,
+                'Editing the lead has no effect on rotting status',
+            )
+
+            lead_changed_stage = next(rotten_leads_iterator)
+            lead_changed_stage.stage_id = stage_proposition.id
+            self.assertFalse(
+                lead_changed_stage.is_rotting,
+                'Changing the stage disables rotting status',
+            )
+
+            lead_changed_rotting_threshold = next(rotten_leads_iterator)
+            old_rotting_threshold = stage_new.rotting_threshold_days
+            stage_new.rotting_threshold_days = 50
+            self.assertFalse(
+                lead_changed_rotting_threshold.is_rotting,
+                'Changing the rotting threshold to a higher value does affect rotten leads\' status',
+            )
+            stage_new.rotting_threshold_days = old_rotting_threshold  # Revert rotting threshold
+            self.assertTrue(
+                lead_changed_rotting_threshold.is_rotting,
+                'Changing the threshold back should affect the status again',
+            )
+
+            # create a new lead in the New stage
+            jan20_lead = self.env['crm.lead'].create({
+                'name': 'Fresh Opportuniy',
+                'type': 'opportunity',
+                'stage_id': stage_new.id,
+            })
+
+        # 4 days later:
+        with self.mock_datetime_and_now(close_future):
+            rotten_leads.invalidate_recordset(['is_rotting'])
+            self.assertEqual(
+                lead_changed_rotting_threshold.rotting_days,
+                10,
+                'Since this lead has not seen a stage change, it has been rotting for 10 days total',
+            )
+            self.assertFalse(
+                jan20_lead.is_rotting,
+                'Since this lead remained in a stage with a higher threshold, it\'s not rotting yet',
+            )
+            self.assertTrue(
+                lead_changed_stage.is_rotting,
+                'As its new stage has a lower rotting threshold, this lead should be rotting 3 days after its last stage change',
+            )
+            self.assertEqual(lead_changed_stage.rotting_days, 4)
+
+    def test_search_leads_rotting(self):
+        """
+            This test checks that the result of search_leads_rotting accurately matches is_rotting computation results
+        """
+        past = datetime(2025, 1, 1)
+        now = datetime(2025, 1, 10)
+        self.stage_gen_1.rotting_threshold_days = 5
+        with self.mock_datetime_and_now(past):
+            all_leads = self.env['crm.lead'].create([
+                {
+                    'name': 'Rotting Opportunity',
+                    'type': 'opportunity',
+                    'stage_id': self.stage_gen_1.id,
+                }, {
+                    'name': 'Rotting Opportunity',
+                    'type': 'opportunity',
+                    'stage_id': self.stage_gen_1.id,
+                }, {
+                    'name': 'Won Opportunity',
+                    'type': 'opportunity',
+                    'stage_id': self.stage_gen_won.id,
+                }, {
+                    'name': 'Lead',
+                    'type': 'lead',
+                    'stage_id': self.stage_gen_1.id,
+                }, {
+                    'name': 'Rotting Opportunity',
+                    'type': 'opportunity',
+                    'stage_id': self.stage_gen_1.id,
+                }, {
+                    'name': 'Won Opportunity',
+                    'type': 'opportunity',
+                    'stage_id': self.stage_gen_won.id,
+                }, {
+                    'name': 'Rotting Opportunity',
+                    'type': 'opportunity',
+                    'stage_id': self.stage_gen_1.id,
+                }, {
+                    'name': 'Rotting Opportunity',
+                    'type': 'opportunity',
+                    'stage_id': self.stage_gen_1.id,
+                }, {
+                    'name': 'Won Opportunity',
+                    'type': 'opportunity',
+                    'stage_id': self.stage_gen_won.id,
+                },
+            ])
+            all_leads._compute_date_last_stage_update()
+            all_leads.flush_recordset(['date_last_stage_update', 'type', 'active', 'probability', 'stage_id', 'won_status'])
+            all_leads._compute_rotting()
+            self.env.flush_all()
+
+        with self.mock_datetime_and_now(now):
+            all_leads.invalidate_recordset(['is_rotting'])
+            rotten_leads = all_leads.filtered(lambda lead: lead.is_rotting)
+
+            clean_leads = all_leads.filtered(lambda lead: not lead.is_rotting)
+            domain = self.env['crm.lead']._search_is_rotting('in', [True])
+            domain_not = self.env['crm.lead']._search_is_rotting('not in', [True])
+            for lead in rotten_leads:
+                self.assertTrue(lead.is_rotting)
+            for lead in clean_leads:
+                self.assertFalse(lead.is_rotting)
+            rot = all_leads.search(domain, order='id ASC')
+            norot = all_leads.search(domain_not, order='id ASC')
+            for lead in clean_leads:
+                self.assertIn(lead, norot)
+                self.assertNotIn(lead, rot)
+            for lead in rotten_leads:
+                self.assertIn(lead, rot)
+                self.assertNotIn(lead, norot)
+
 
 @tagged('lead_internals')
 class TestLeadFormTools(FormatAddressCase):

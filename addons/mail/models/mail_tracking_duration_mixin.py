@@ -1,12 +1,15 @@
 from collections import defaultdict
+from datetime import timedelta
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import SQL
 
 
 class MailTrackingDurationMixin(models.AbstractModel):
     _name = 'mail.tracking.duration.mixin'
     _description = "Mixin to compute the time a record has spent in each value a many2one field can take"
+    _inherit = ['mail.thread']
 
     duration_tracking = fields.Json(
         string="Status time", compute="_compute_duration_tracking",
@@ -110,3 +113,122 @@ class MailTrackingDurationMixin(models.AbstractModel):
             previous_date = tracking['create_date']
 
         return json
+
+    """
+    Rotting logic
+
+    The rotting feature enables resources to mark themselves as stale if enough time has passed since they were last updated
+    by an user.
+    To enable this behavior, the following must be done:
+    - The model pointed to by _track_duration_field must have a "rotting_threshold_days" integer field, representing the
+    number of days before the resource is considered stale:
+        on the model pointed to by _track_duraton_field:
+            rotting_threshold_days = fields.Integer('Days to rot', default=0)
+
+    - The following methods need to be overriden:
+      - _get_rotting_depends_fields() must be overriden to include the rotting_threshold_days field, as well as
+        any field that should affect the ability of a resource to rot (for example: a field that would mark a task as done):
+            def _get_rotting_depends_fields(self):
+                return super()._get_rotting_depends_fields() + ['won_status', 'type']
+
+      - _get_rotting_domain() must be overriden to include conditions that must be met so that the field can be considered rotting:
+            def _get_rotting_domain(self):
+                return super()._get_rotting_domain() + [
+                    ('won_status', '=', 'pending'),
+                    ('type', '=', 'opportunity')
+                ]
+
+        Note that the fields present in _get_rotting_domain() are the same as the ones present in _get_rotting_depends_fields()
+
+    - The is_rotting, rotting_days fields need to be added to the relevant views
+        (as well as the "rotting_threshold_days" field on the tracked model).
+        You may want to use the 'rotting' field widget to display
+        the fields visually on form and kanban view
+        (please note- these widgets need both rotting_days and is_rotting fields on the view to function).
+
+    If the rotting_threshold_days field is not defined on the tracked module,
+    or if the value of rotting_threshold_days is 0,
+    then the resource will never rot.
+    """
+
+    rotting_days = fields.Integer('Days Rotting', help='Day count since this resource was last updated',
+        compute='_compute_rotting')
+    is_rotting = fields.Boolean('Rotting', compute='_compute_rotting', search='_search_is_rotting')
+
+    # To override in inheriting models
+    def _get_rotting_depends_fields(self):
+        if self._is_rotting_enabled():
+            return ['date_last_stage_update', f'{self._track_duration_field}.rotting_threshold_days']
+        return []
+
+    # To override in inheriting models
+    def _get_rotting_domain(self):
+        if self._is_rotting_enabled():
+            return [
+                (f'{self._track_duration_field}.rotting_threshold_days', '!=', 0),
+            ]
+        return [fields.Domain.FALSE]
+
+    def _is_rotting_enabled(self):
+        return hasattr(self, '_track_duration_field') and 'rotting_threshold_days' in self[self._track_duration_field] and (
+            not self  # api.model call
+            or any(stage.rotting_threshold_days for stage in self[self._track_duration_field])
+        ) and 'date_last_stage_update' in self
+
+    @api.depends(lambda self: self._get_rotting_depends_fields())
+    def _compute_rotting(self):
+        could_rot_records = self.filtered_domain(self._get_rotting_domain())
+        clean_records = (self - could_rot_records)
+        for stage, records in could_rot_records.grouped(self._track_duration_field).items():
+            rotting_records = records.filtered(lambda record: fields.Datetime.now() > record.date_last_stage_update + timedelta(days=stage.rotting_threshold_days))
+            rotting_records.is_rotting = True
+            for record in rotting_records:
+                record.rotting_days = (fields.Datetime.now() - record.date_last_stage_update).days
+            clean_records += (records - rotting_records)
+        clean_records.is_rotting = False
+        clean_records.rotting_days = 0
+
+    def _search_is_rotting(self, operator, value):
+        """
+        :param operator
+        :param value
+        :return domain
+
+        Override this search method to complete the search domain for is_rotting field
+        """
+        if operator not in ['in', 'not in']:
+            raise UserError(_('Operation not supported'))
+        if not self._is_rotting_enabled():
+            return [fields.Domain.FALSE]
+
+        where_clause = self._search(self._get_rotting_domain()).where_clause
+        # Items with a date_last_stage_update inferior to that number of months will not be returned by the search function.
+        max_rotting_months = self.env['ir.config_parameter'].sudo().get_param('crm.lead.rot.max_months', default=12)
+        max_rotting_months = int(max_rotting_months)  # safety/convenience, as this is a parameter without a matching settings entry
+        query = """
+            WITH inner_table AS (
+                SELECT  %(table)s.id AS id,
+                        (%(table)s.date_last_stage_update + %(stage_table)s.rotting_threshold_days * interval '1 day') AS date_rot
+                FROM %(table)s
+                    INNER JOIN %(stage_table)s
+                    ON %(stage_table)s.id = %(table)s.%(stage_field)s
+                WHERE
+                    %(stage_table)s.rotting_threshold_days != 0
+                    AND %(table)s.date_last_stage_update > %(today)s - INTERVAL '%(max_rotting_months)s months'
+                    AND %(where_clause)s
+            )
+            SELECT id
+            FROM inner_table
+            WHERE %(today)s >= date_rot
+
+        """
+        self.env.cr.execute(SQL(query,
+            table=SQL.identifier(self._table),
+            stage_table=SQL.identifier(self[self._track_duration_field]._table),
+            stage_field=SQL.identifier(self._track_duration_field),
+            today=fields.Date.context_today(self),
+            where_clause=where_clause,
+            max_rotting_months=max_rotting_months,
+        ))
+        rows = self.env.cr.dictfetchall()
+        return [('id', operator, [r['id'] for r in rows])]

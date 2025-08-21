@@ -173,13 +173,50 @@ class MailTestTrackDurationMixin(models.Model):
     _description = 'Fake model to test the mixin mail.tracking.duration.mixin'
     _name = "mail.test.track.duration.mixin"
     _track_duration_field = 'customer_id'
-    _inherit = ['mail.thread', 'mail.tracking.duration.mixin']
+    _inherit = ['mail.tracking.duration.mixin']
 
     name = fields.Char()
     customer_id = fields.Many2one('res.partner', 'Customer', tracking=True)
 
     def _mail_get_partner_fields(self, introspect_fields=False):
         return ['customer_id']
+
+
+class MailTestStageField(models.Model):
+    _description = 'Fake model to be a stage to help test rotting implementation'
+    _name = 'mail.test.rotting.stage.mixin'
+
+    name = fields.Char()
+
+    rotting_threshold_days = fields.Integer(default=3)
+    no_rot = fields.Boolean(default=False)
+
+
+class MailTestRottingMixin(models.Model):
+    _description = 'Fake model to test the rotting part of the mixin mail.thread.tracking.duration.mixin'
+    _name = 'mail.test.rotting.resource.mixin'
+    _track_duration_field = 'stage_id'
+    _inherit = ['mail.tracking.duration.mixin']
+    name = fields.Char()
+
+    date_last_stage_update = fields.Datetime(
+        'Last Stage Update', compute='_compute_date_last_stage_update', index=True, readonly=True, store=True)
+
+    stage_id = fields.Many2one('mail.test.rotting.stage.mixin', 'Stage')
+    done = fields.Boolean(default=False)
+
+    def _get_rotting_depends_fields(self):
+        return super()._get_rotting_depends_fields() + ['done', 'stage_id.no_rot']
+
+    def _get_rotting_domain(self):
+        return super()._get_rotting_domain() + [
+            ('done', '=', False),
+            ('stage_id.no_rot', '=', False),
+        ]
+
+    @api.depends('stage_id')
+    def _compute_date_last_stage_update(self):
+        self.date_last_stage_update = fields.Datetime.now()
 
 
 class MailTestTrackGroups(models.Model):
