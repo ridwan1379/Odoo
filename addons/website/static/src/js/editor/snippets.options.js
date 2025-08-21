@@ -2160,6 +2160,7 @@ options.registry.Parallax = options.Class.extend({
         }
 
         const isParallax = (widgetValue !== '0');
+        const parallaxToRemoveEl = this.parallaxEl;
         this.$target.toggleClass('parallax', isParallax);
         this.$target.toggleClass('s_parallax_is_fixed', widgetValue === '1');
         this.$target.toggleClass('s_parallax_no_overflow_hidden', (widgetValue === '0' || widgetValue === '1'));
@@ -2171,12 +2172,15 @@ options.registry.Parallax = options.Class.extend({
             }
         } else {
             if (this.parallaxEl) {
-                this.parallaxEl.remove();
                 this.parallaxEl = null;
             }
         }
 
         this._updateBackgroundOptions();
+        // Remove the parallaxEl after updating the background options
+        if (parallaxToRemoveEl && !isParallax) {
+            parallaxToRemoveEl.remove();
+        }
     },
 
     //--------------------------------------------------------------------------
@@ -2216,7 +2220,7 @@ options.registry.Parallax = options.Class.extend({
      */
     _updateBackgroundOptions() {
         this.trigger_up('option_update', {
-            optionNames: ['BackgroundImage', 'BackgroundPosition', 'BackgroundOptimize'],
+            optionNames: ["BackgroundPosition", "BackgroundImage", "BackgroundOptimize"],
             name: 'target',
             data: this.parallaxEl ? $(this.parallaxEl) : this.$target,
         });
