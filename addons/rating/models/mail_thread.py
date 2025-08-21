@@ -198,5 +198,19 @@ class MailThread(models.AbstractModel):
         if rating_value:
             message.rating_id.rating = rating_value
             message.rating_id.feedback = tools.html2plaintext(body)
+<<<<<<< 6bca987155c4546e8307f9717b5359b66b5ab525
         kwargs.update({"body": body, "rating_value": rating_value})
         return super()._message_update_content(message, **kwargs)
+||||||| 2054a54a66d6291ab37fa79f749a805138ada1c0
+        return super()._message_update_content(
+            message, body, *args, rating_value=rating_value, **kwargs
+        )
+=======
+        elif rating_value is False:
+            rating_ids = message.rating_ids
+            rating_ids.message_id = False
+            rating_ids.unlink()
+        return super()._message_update_content(
+            message, body, *args, rating_value=rating_value, **kwargs
+        )
+>>>>>>> 5d20ed3b456a9dc9530537d9bc7cb36a03c86189

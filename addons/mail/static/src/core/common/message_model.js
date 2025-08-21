@@ -309,12 +309,7 @@ export class Message extends Record {
     isEmpty = fields.Attr(false, {
         /** @this {import("models").Message} */
         compute() {
-            return (
-                this.isBodyEmpty &&
-                this.attachment_ids.length === 0 &&
-                this.trackingValues.length === 0 &&
-                !this.subtype_id?.description
-            );
+            return this.computeIsEmpty();
         },
     });
     isBodyEmpty = fields.Attr(undefined, {
@@ -337,6 +332,15 @@ export class Message extends Record {
             );
         },
     });
+
+    computeIsEmpty() {
+        return (
+            this.isBodyEmpty &&
+            this.attachment_ids.length === 0 &&
+            this.trackingValues.length === 0 &&
+            !this.subtype_id?.description
+        );
+    }
 
     /**
      * Determines if the link preview is actually the main content of the
@@ -550,6 +554,7 @@ export class Message extends Record {
         if ((hadLink || this.hasLink) && this.store.hasLinkPreviewFeature) {
             rpc("/mail/link_preview", { message_id: this.id }, { silent: true });
         }
+        return data;
     }
 
     /** @param {import("models").Thread} thread the thread where the message is being viewed when starting edition */
@@ -603,9 +608,34 @@ export class Message extends Record {
         );
     }
 
+<<<<<<< 6bca987155c4546e8307f9717b5359b66b5ab525
     async remove() {
         await rpc("/mail/message/update_content", {
+||||||| 2054a54a66d6291ab37fa79f749a805138ada1c0
+    async remove() {
+        await rpc("/mail/message/update_content", {
+            attachment_ids: [],
+            attachment_tokens: [],
+            body: "",
+=======
+    async remove({ removeFromThread = false } = {}) {
+        const data = await rpc("/mail/message/update_content", this.removeParams);
+        this.store.insert(data);
+        if (this.thread && removeFromThread) {
+            this.thread.messages = this.thread.messages.filter((message) => message.notEq(this));
+        }
+        this.composer = undefined;
+        return data;
+    }
+
+    get removeParams() {
+        return {
+            attachment_ids: [],
+            attachment_tokens: [],
+            body: "",
+>>>>>>> 5d20ed3b456a9dc9530537d9bc7cb36a03c86189
             message_id: this.id,
+<<<<<<< 6bca987155c4546e8307f9717b5359b66b5ab525
             update_data: {
                 attachment_ids: [],
                 attachment_tokens: [],
@@ -616,6 +646,18 @@ export class Message extends Record {
         this.body = "";
         this.attachment_ids = [];
         this.composer = undefined;
+||||||| 2054a54a66d6291ab37fa79f749a805138ada1c0
+            partner_ids: [],
+            ...this.thread.rpcParams,
+        });
+        this.body = "";
+        this.attachment_ids = [];
+        this.composer = undefined;
+=======
+            partner_ids: [],
+            ...this.thread.rpcParams,
+        };
+>>>>>>> 5d20ed3b456a9dc9530537d9bc7cb36a03c86189
     }
 
     async setDone() {

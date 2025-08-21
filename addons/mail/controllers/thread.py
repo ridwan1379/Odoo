@@ -240,7 +240,27 @@ class ThreadController(http.Controller):
             raise NotFound()
         # sudo: mail.message - access is checked in _get_with_access and _can_edit_message
         message = message.sudo()
+<<<<<<< 6bca987155c4546e8307f9717b5359b66b5ab525
         thread = request.env[message.model].browse(message.res_id)
+||||||| 2054a54a66d6291ab37fa79f749a805138ada1c0
+        body = Markup(body) if body else body  # may contain HTML such as @mentions
+        thread = guest.env[message.model].browse(message.res_id)
+        update_data = {
+            "attachment_ids": attachment_ids,
+            "body": body,
+            "partner_ids": partner_ids,
+            **kwargs,
+        }
+=======
+        body = Markup(body) if body else body  # may contain HTML such as @mentions
+        thread = request.env[message.model].browse(message.res_id)
+        update_data = {
+            "attachment_ids": attachment_ids,
+            "body": body,
+            "partner_ids": partner_ids,
+            **kwargs,
+        }
+>>>>>>> 5d20ed3b456a9dc9530537d9bc7cb36a03c86189
         thread._message_update_content(
             message,
             **self._prepare_message_data(update_data, thread=thread, from_create=False, **kwargs),

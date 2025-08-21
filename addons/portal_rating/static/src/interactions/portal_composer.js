@@ -89,10 +89,19 @@ patch(PortalComposer.prototype, {
      * @override
      */
     prepareMessageData() {
-        const options = super.prepareMessageData(...arguments);
         if (this.options.force_submit_url === "/mail/message/update_content") {
             return {
+<<<<<<< 6bca987155c4546e8307f9717b5359b66b5ab525
                 body: this.options.post_data.body,
+||||||| 2054a54a66d6291ab37fa79f749a805138ada1c0
+                attachment_ids: this.options.post_data.attachment_ids,
+                attachment_tokens: this.attachments.map((a) => a.access_token),
+                body: this.options.post_data.body,
+=======
+                attachment_ids: this.attachments.map((a) => a.id),
+                attachment_tokens: this.attachments.map((a) => a.access_token),
+                body: this.el.querySelector('textarea[name="message"]').value,
+>>>>>>> 5d20ed3b456a9dc9530537d9bc7cb36a03c86189
                 hash: this.options.hash,
                 message_id: parseInt(this.options.default_message_id),
                 update_data: {
@@ -105,10 +114,10 @@ patch(PortalComposer.prototype, {
                 token: this.options.token,
             };
         }
-        return Object.assign(options || {}, {
-            message_id: this.options.default_message_id,
-            post_data: { ...options.post_data, rating_value: this.ratingInputEl.value },
-        });
+        const res = super.prepareMessageData(...arguments)
+        res.message_id = this.options.default_message_id;
+        res.post_data.rating_value = this.ratingInputEl.value;
+        return res;
     },
 
     onClickStar(ev, oldFn, currentTargetEl) {
