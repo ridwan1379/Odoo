@@ -14,7 +14,7 @@
                 <a t-att-href="props.website_url">
                     <h6 t-out="props.display_name"/>
                 </a>
-                <t t-if="!props.prevent_zero_price_sale">
+                <t t-if="!(props.prevent_zero_price_sale and (props.price == 0))">
                     <h6 t-out="formattedPrice" class="h6 text-nowrap"/>
                     <h6
                         t-if="props.strikethrough_price"
