@@ -11,6 +11,7 @@
         'data/payment_method_data.xml',
         'data/payment_provider_data.xml',
         'data/payment_cron.xml',
+        'data/ir_actions_server_data.xml',
 
         # QWeb templates.
         'views/express_checkout_templates.xml',

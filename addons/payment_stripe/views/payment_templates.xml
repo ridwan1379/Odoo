@@ -8,8 +8,8 @@
     </template>
 
     <template id="no_pms_available_warning" inherit_id="payment.no_pms_available_warning">
-        <a name="activate_stripe" position="attributes">
-            <!-- Hide 'Activate Stripe' button when the `payment_stripe` module is installed. -->
+        <a name="available_payment_provider" position="attributes">
+            <!-- Hide 'Activate Payment Provider' button when the `payment_provider` module is installed. -->
             <attribute name="class" separator=" " add="d-none"/>
         </a>
     </template>
