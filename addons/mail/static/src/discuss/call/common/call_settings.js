@@ -114,9 +114,8 @@ export class CallSettings extends Component {
         this.store.settings.setDelayValue(ev.target.value);
     }
 
-    onChangeBlur(ev) {
-        this.store.settings.useBlur = ev.target.checked;
-        browser.localStorage.setItem("mail_user_setting_use_blur", this.store.settings.useBlur);
+    onChangeBlur() {
+        this.store.settings.toggleBlurSetting();
     }
 
     onChangeShowOnlyVideo(ev) {

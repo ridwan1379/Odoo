@@ -1,3 +1,5 @@
+import { BlurManager } from "@mail/discuss/call/common/blur_manager";
+
 import { Component, useRef, useState, onMounted } from "@odoo/owl";
 
 import { browser } from "@web/core/browser/browser";
@@ -13,6 +15,7 @@ export class WelcomePage extends Component {
         this.isClosed = false;
         this.store = useService("mail.store");
         this.ui = useService("ui");
+        this.notification = useService("notification");
         this.state = useState({
             userName: this.store.self.name || _t("Guest"),
             audioStream: null,
@@ -26,6 +29,7 @@ export class WelcomePage extends Component {
                 this.enableVideo();
             }
         });
+        this.blurManager = undefined;
     }
 
     onKeydownInput(ev) {
@@ -45,6 +49,8 @@ export class WelcomePage extends Component {
         );
         this.stopTracksOnMediaStream(this.state.audioStream);
         this.stopTracksOnMediaStream(this.state.videoStream);
+        this.blurManager?.close();
+        this.blurManager = undefined;
         this.isClosed = true;
         this.props.proceed?.();
     }
@@ -82,7 +88,7 @@ export class WelcomePage extends Component {
         }
         try {
             this.state.videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
-            this.videoRef.el.srcObject = this.state.videoStream;
+            await this.applyBlur();
         } catch {
             // TODO: display popup asking the user to re-enable their camera
         }
@@ -91,10 +97,43 @@ export class WelcomePage extends Component {
         }
     }
 
+    async onClickBlur() {
+        this.store.settings.toggleBlurSetting();
+        await this.applyBlur();
+    }
+
+    async applyBlur() {
+        if (!this.state.videoStream) {
+            return;
+        }
+        if (!this.store.settings.useBlur) {
+            this.videoRef.el.srcObject = this.state.videoStream;
+            return;
+        }
+        this.blurManager?.close();
+        this.blurManager = undefined;
+        try {
+            this.blurManager = new BlurManager(this.state.videoStream, {
+                backgroundBlur: this.store.settings.backgroundBlurAmount,
+                edgeBlur: this.store.settings.edgeBlurAmount,
+            });
+            this.videoRef.el.srcObject = await this.blurManager.stream;
+        } catch (_e) {
+            this.videoRef.el.srcObject = this.state.videoStream;
+            this.notification.add(
+                _t("%(name)s: %(message)s", { name: _e.name, message: _e.message }),
+                { type: "warning" }
+            );
+            this.store.settings.useBlur = false;
+        }
+    }
+
     disableVideo() {
         this.videoRef.el.srcObject = null;
         this.stopTracksOnMediaStream(this.state.videoStream);
         this.state.videoStream = null;
+        this.blurManager?.close();
+        this.blurManager = undefined;
     }
 
     /**

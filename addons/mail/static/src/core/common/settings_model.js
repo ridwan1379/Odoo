@@ -415,6 +415,10 @@ export class Settings extends Record {
             2000
         );
     }
+    toggleBlurSetting() {
+        this.useBlur = !this.useBlur;
+        browser.localStorage.setItem("mail_user_setting_use_blur", this.useBlur);
+    }
 }
 
 Settings.register();
