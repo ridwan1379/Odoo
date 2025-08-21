@@ -20,6 +20,17 @@ class ProjectTemplateCreateWizard(models.TransientModel):
     template_id = fields.Many2one("project.project", default=lambda self: self.env.context.get('template_id'))
     role_to_users_ids = fields.One2many('project.template.role.to.users.map', 'wizard_id', default=_default_role_to_users_ids)
 
+    existing_role_ids = fields.Many2many(
+        'project.role',
+        compute='_compute_existing_role_ids',
+        export_string_translation=False,
+    )
+
+    @api.depends('role_to_users_ids.role_id')
+    def _compute_existing_role_ids(self):
+        for wizard in self:
+            wizard.existing_role_ids = wizard.role_to_users_ids.mapped('role_id')
+
     def _get_template_whitelist_fields(self):
         """
         Whitelist of fields of this wizard that will be used when creating a project from a template.
