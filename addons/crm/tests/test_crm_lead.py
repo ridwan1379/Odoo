@@ -11,7 +11,7 @@ from odoo.addons.crm.models.crm_lead import PARTNER_FIELDS_TO_SYNC, PARTNER_ADDR
 from odoo.addons.crm.tests.common import TestCrmCommon, INCOMING_EMAIL
 from odoo.addons.mail.tests.common_tracking import MailTrackingDurationMixinCase
 from odoo.addons.phone_validation.tools.phone_validation import phone_format
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import UserError
 from odoo.tests import Form, tagged, users
 from odoo.tools import mute_logger
 
@@ -296,7 +296,7 @@ class TestCRMLead(TestCrmCommon):
         stage_team1_won2 = self.env['crm.stage'].create({
             'name': 'Won2',
             'sequence': 75,
-            'team_id': self.sales_team_1.id,
+            'team_ids': [self.sales_team_1.id],
             'is_won': True,
         })
         won_lead = self.lead_team_1_won.with_env(self.env)
@@ -984,6 +984,58 @@ class TestCRMLead(TestCrmCommon):
         lead.write({'country_id': self.env.ref('base.be').id})
         self.assertEqual(lead.phone, self.test_phone_data[1])
         self.assertFalse(lead.phone_sanitized)
+
+    @users('user_sales_manager')
+    def test_incoming_email_automatic_lead_assignment(self):
+        # create two sales teams with an alias each
+        [team_alice, team_bob] = self.env['crm.team'].create([
+            {
+                'name': 'team_alice',
+                'alias_name': 'team.alice',
+            }, {
+                'name': 'team_bob',
+                'alias_name': 'team.bob',
+            },
+        ])
+
+        # create two users each belonging to one of the teams
+        [sales_alice, sales_bob] = self.env['res.users'].sudo().create([{'name': 'alice', 'login': 'alice'}, {'name': 'bob', 'login': 'bob'}])
+        self.env['crm.team.member'].create([
+            {
+                'user_id': sales_alice.id,
+                'crm_team_id': team_alice.id,
+            }, {
+                'user_id': sales_bob.id,
+                'crm_team_id': team_bob.id,
+            },
+        ])
+
+        # send three emails to both aliases
+        for x in range(3):
+            self.format_and_process(
+                INCOMING_EMAIL,
+                f'source.email@customerOfAlice{x}.be',
+                team_alice.alias_email,
+                subject=f'OpportunityTeamAlice{x}',
+                target_model='crm.lead',
+            )
+            self.format_and_process(
+                INCOMING_EMAIL,
+                f'source.email@customerOfBob{x}.be',
+                team_bob.alias_email,
+                subject=f'OpportunityTeamBob{x}',
+                target_model='crm.lead',
+            )
+
+        # each team should receive all three of their new opportunities and none of the others'
+        team1_leads = self.env['crm.lead'].search([('team_id', '=', team_alice.id)])
+        team2_leads = self.env['crm.lead'].search([('team_id', '=', team_bob.id)])
+        for lead in team1_leads:
+            self.assertTrue('source.email@customerOfAlice' in lead.email_from)
+            self.assertTrue(lead.user_id == sales_alice)
+        for lead in team2_leads:
+            self.assertTrue('source.email@customerOfBob' in lead.email_from)
+            self.assertTrue(lead.user_id == sales_bob)
 
 
 @tagged('lead_internals')

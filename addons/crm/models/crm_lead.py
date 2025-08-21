@@ -131,7 +131,7 @@ class CrmLead(models.Model):
         'crm.stage', string='Stage', index=True, tracking=True,
         compute='_compute_stage_id', readonly=False, store=True,
         copy=False, group_expand='_read_group_stage_ids', ondelete='restrict',
-        domain="['|', ('team_id', '=', False), ('team_id', '=', team_id)]")
+        domain="['|', ('team_ids', '=', False), ('team_ids', 'in', team_id)]")
     stage_id_color = fields.Integer(string='Stage Color', related="stage_id.color", export_string_translation=False)
     tag_ids = fields.Many2many(
         'crm.tag', 'crm_tag_rel', 'lead_id', 'tag_id', string='Tags',
@@ -1045,9 +1045,9 @@ class CrmLead(models.Model):
         # - OR ('team_ids', '=', team_id), ('fold', '=', False) if team_id: add team columns that are not folded
         team_id = self.env.context.get('default_team_id')
         if team_id:
-            search_domain = ['|', ('id', 'in', stages.ids), '|', ('team_id', '=', False), ('team_id', '=', team_id)]
+            search_domain = ['|', ('id', 'in', stages.ids), '|', ('team_ids', '=', False), ('team_ids', 'in', team_id)]
         else:
-            search_domain = ['|', ('id', 'in', stages.ids), ('team_id', '=', False)]
+            search_domain = ['|', ('id', 'in', stages.ids), ('team_ids', '=', False)]
 
         # perform search
         stage_ids = stages.sudo()._search(search_domain, order=stages._order)
@@ -1070,9 +1070,9 @@ class CrmLead(models.Model):
                 team_ids.add(lead.team_id.id)
         # generate the domain
         if team_ids:
-            search_domain = ['|', ('team_id', '=', False), ('team_id', 'in', list(team_ids))]
+            search_domain = ['|', ('team_ids', '=', False), ('team_ids', 'in', list(team_ids))]
         else:
-            search_domain = [('team_id', '=', False)]
+            search_domain = [('team_ids', '=', False)]
         # AND with the domain in parameter
         if domain:
             search_domain += list(domain)
@@ -1164,31 +1164,34 @@ class CrmLead(models.Model):
         return False
 
     def _get_rainbowman_message(self):
-        if not self.user_id or not self.team_id:
+        self.ensure_one()
+        if not self.user_id:
             return False
-        if not self.expected_revenue:
-            # Show rainbow man for the first won lead of a salesman, even if expected revenue is not set. It is not
-            # very often that leads without revenues are marked won, so simply get count using ORM instead of query
-            today = fields.Datetime.today()
-            user_won_leads_count = self.search_count([
-                ('type', '=', 'opportunity'),
-                ('user_id', '=', self.user_id.id),
-                ('won_status', '=', 'won'),
-                ('date_closed', '>=', date_utils.start_of(today, 'year')),
-                ('date_closed', '<', date_utils.end_of(today, 'year')),
-            ])
-            if user_won_leads_count == 1:
-                return _('Go, go, go! Congrats for your first deal.')
-            return False
-
         self.flush_model()  # flush fields to make sure DB is up to date
-        query = """
-            SELECT
-                SUM(CASE WHEN user_id = %(user_id)s THEN 1 ELSE 0 END) as total_won,
-                MAX(CASE WHEN date_closed >= CURRENT_DATE - INTERVAL '30 days' AND user_id = %(user_id)s THEN expected_revenue ELSE 0 END) as max_user_30,
-                MAX(CASE WHEN date_closed >= CURRENT_DATE - INTERVAL '7 days' AND user_id = %(user_id)s THEN expected_revenue ELSE 0 END) as max_user_7,
-                MAX(CASE WHEN date_closed >= CURRENT_DATE - INTERVAL '30 days' AND team_id = %(team_id)s THEN expected_revenue ELSE 0 END) as max_team_30,
-                MAX(CASE WHEN date_closed >= CURRENT_DATE - INTERVAL '7 days' AND team_id = %(team_id)s THEN expected_revenue ELSE 0 END) as max_team_7
+
+        # checked here as it is its position in the priority order
+        if len(self.message_ids) >= 25:
+            return _('Phew, that took some effort — but you nailed it. Good job!')
+
+        team_condition = f'team_id = {self.team_id.id}' if self.team_id else 'team_id IS NULL'
+        source_case = f'source_id = {self.source_id.id} AND {team_condition}' if self.source_id else 'false'
+        country_case = f'country_id = {self.country_id.id} AND {team_condition}' if self.country_id else 'false'
+        tz_midnight = fields.Datetime.now().astimezone(pytz.timezone(self.env.user.tz or self.user_id.tz or 'UTC')).replace(hour=0, minute=0, second=0)
+        tz_midnight_in_utc = tz_midnight.astimezone(pytz.UTC).replace(tzinfo=None)
+        query = f"""
+        SELECT
+            MAX(CASE WHEN team_id = %(team_id)s AND date_closed >= %(tz_midnight)s - INTERVAL '31 days' AND id <> %(lead_id)s THEN expected_revenue ELSE 0 END) AS max_team_31,
+            MAX(CASE WHEN team_id = %(team_id)s AND date_closed >= %(tz_midnight)s - INTERVAL '7 days'  AND id <> %(lead_id)s THEN expected_revenue ELSE 0 END) AS max_team_7,
+            MAX(CASE WHEN user_id = %(user_id)s AND date_closed >= %(tz_midnight)s - INTERVAL '31 days' AND id <> %(lead_id)s THEN expected_revenue ELSE 0 END) AS max_user_31,
+            MAX(CASE WHEN user_id = %(user_id)s AND date_closed >= %(tz_midnight)s - INTERVAL '7 days'  AND id <> %(lead_id)s THEN expected_revenue ELSE 0 END) AS max_user_7,
+            MIN(CASE WHEN date_closed >= %(tz_midnight)s - INTERVAL '31 days' THEN day_close ELSE 31 END) AS min_day_close_31,
+            COUNT(CASE WHEN user_id = %(user_id)s THEN 1 ELSE NULL END) AS count_user_closed_year,
+            COUNT(CASE WHEN user_id = %(user_id)s AND date_closed >= %(tz_midnight)s - INTERVAL '3 days' AND date_closed < %(tz_midnight)s - INTERVAL '2 days' THEN 1 ELSE NULL END) AS count_user_closed_minus3day,
+            COUNT(CASE WHEN user_id = %(user_id)s AND date_closed >= %(tz_midnight)s - INTERVAL '2 days' AND date_closed < %(tz_midnight)s - INTERVAL '1 days' THEN 1 ELSE NULL END) AS count_user_closed_minus2day,
+            COUNT(CASE WHEN user_id = %(user_id)s AND date_closed >= %(tz_midnight)s - INTERVAL '1 days' AND date_closed < %(tz_midnight)s THEN 1 ELSE NULL END) AS count_user_closed_yesterday,
+            COUNT(CASE WHEN user_id = %(user_id)s AND date_closed >= %(tz_midnight)s THEN 1 ELSE NULL END) AS count_user_closed_today,
+            COUNT(CASE WHEN {source_case} THEN 1 ELSE NULL END) AS count_source_closed_year,
+            COUNT(CASE WHEN {country_case} THEN 1 ELSE NULL END) AS count_country_closed_year
             FROM crm_lead
             WHERE
                 type = 'opportunity'
@@ -1197,26 +1200,50 @@ class CrmLead(models.Model):
             AND
                 probability = 100
             AND
-                DATE_TRUNC('year', date_closed) = DATE_TRUNC('year', CURRENT_DATE)
+                DATE_TRUNC('year', date_closed) = DATE_TRUNC('year', %(tz_midnight)s)
             AND
                 (user_id = %(user_id)s OR team_id = %(team_id)s)
         """
-        self.env.cr.execute(query, {'user_id': self.user_id.id,
-                                    'team_id': self.team_id.id})
+        self.env.cr.execute(query, {
+            'user_id': self.env.user.id,
+            'team_id': self.team_id.id or -1,
+            'lead_id': self.id,
+            'tz_midnight': tz_midnight_in_utc,
+        })
         query_result = self.env.cr.dictfetchone()
 
-        message = False
-        if query_result['total_won'] == 1:
-            message = _('Go, go, go! Congrats for your first deal.')
-        elif query_result['max_team_30'] == self.expected_revenue:
-            message = _('Boom! Team record for the past 30 days.')
-        elif query_result['max_team_7'] == self.expected_revenue:
-            message = _('Yeah! Deal of the last 7 days for the team.')
-        elif query_result['max_user_30'] == self.expected_revenue:
-            message = _('You just beat your personal record for the past 30 days.')
-        elif query_result['max_user_7'] == self.expected_revenue:
-            message = _('You just beat your personal record for the past 7 days.')
-        return message
+        if query_result['count_user_closed_year'] == 1:
+            return _('Go, go, go! Congrats for your first deal.')
+        elif self.expected_revenue and query_result['max_team_31'] < self.expected_revenue:
+            return _('Boom! Team record for the past 30 days.')
+        elif self.expected_revenue and query_result['max_team_7'] < self.expected_revenue:
+            return _('Yeah! Best deal out of the last 7 days for the team.')
+        elif self.expected_revenue and query_result['max_user_31'] < self.expected_revenue:
+            return _('You just beat your personal record for the past 30 days.')
+        elif self.expected_revenue and query_result['max_user_7'] < self.expected_revenue:
+            return _('You just beat your personal record for the past 7 days.')
+        elif query_result['count_user_closed_today'] == 5:
+            return _('You\'re on fire! Fifth deal won today 🔥')
+        elif query_result['count_user_closed_today'] == 1 and query_result['count_user_closed_yesterday'] and query_result['count_user_closed_minus2day'] and not query_result['count_user_closed_minus3day']:
+            return _('You\'re on a winning streak. 3 deals in 3 days, congrats!')
+        # check that at least one minute has elapsed since record creation to only account for 'real' leads
+        elif query_result['min_day_close_31'] == self.day_close and self.day_close < 31 \
+            and (self.date_closed - self.create_date).total_seconds() > 60:
+            return _('Wow, that was fast. That deal didn’t stand a chance!')
+        # use duration tracking field to determine if the task jumped from first to last stage
+        # only takes into accounts stages on which the lead has spent at least a minute,
+        # to only account for valid stage movements
+        elif len(stage_ids := [int(stage_id) for stage_id, duration in self.duration_tracking.items() if duration >= 60]) == 1:
+            first_stage = self.env['crm.stage'].search([
+                '|', ('team_ids', 'in', False), ('team_ids', 'in', self.team_id.id),
+            ], order='sequence ASC', limit=1)
+            if first_stage.id == stage_ids[0]:
+                return _('No detours, no delays - from %(stage_name)s straight to the win! 🚀', stage_name=first_stage.name)
+        if query_result['count_country_closed_year'] == 1 and self.country_id:
+            return _('You just expanded the map! First win in %(country)s.', country=self.country_id.name)
+        elif query_result['count_source_closed_year'] == 1 and self.source_id:
+            return _('Yay, your first win from %(utm_source_name)s!', utm_source_name=self.source_id.name)
+        return False
 
     def action_schedule_meeting(self, smart_calendar=True):
         """ Open meeting's calendar view to schedule meeting on current opportunity.
@@ -1516,7 +1543,7 @@ class CrmLead(models.Model):
 
         # check if the stage is in the stages of the Sales Team. If not, assign the stage with the lowest sequence
         if merged_data.get('team_id'):
-            team_stage_ids = self.env['crm.stage'].search(['|', ('team_id', '=', merged_data['team_id']), ('team_id', '=', False)], order='sequence, id')
+            team_stage_ids = self.env['crm.stage'].search(['|', ('team_ids', 'in', merged_data['team_id']), ('team_ids', '=', False)], order='sequence, id')
             if merged_data.get('stage_id') not in team_stage_ids.ids:
                 merged_data['stage_id'] = team_stage_ids[0].id if team_stage_ids else False
 
@@ -2078,7 +2105,15 @@ class CrmLead(models.Model):
             defaults['priority'] = msg_dict.get('priority')
         defaults.update(custom_values)
 
-        return super().message_new(msg_dict, custom_values=defaults)
+        new_lead = super().message_new(msg_dict, custom_values=defaults)
+        auto_assign_action = self.env['ir.config_parameter'].sudo().get_param('crm.lead.auto.assignment.action', 'incoming_emails')
+        if auto_assign_action == 'incoming_emails' and not new_lead.user_id:
+            members_filtered = new_lead.team_id.crm_team_member_ids.filtered(lambda member: not member.assignment_optout and member.lead_month_count < member.assignment_max)
+            if not members_filtered:
+                members_filtered = new_lead.team_id.crm_team_member_ids.filtered(lambda member: not member.assignment_optout)
+            if members_filtered:
+                new_lead.user_id = members_filtered.sorted(key=lambda member: member.lead_month_count)[0].user_id
+        return new_lead
 
     def _message_post_after_hook(self, message, msg_vals):
         if self.email_from and not self.partner_id:
@@ -2599,7 +2634,7 @@ class CrmLead(models.Model):
         :return: won count, lost count and total count for all records in frequencies
         """
         # TODO : check if we need to handle specific team_id stages [for lost count] (if first stage in sequence is team_specific)
-        first_stage_id = self.env['crm.stage'].search([('team_id', '=', False)], order='sequence, id', limit=1)
+        first_stage_id = self.env['crm.stage'].search([('team_ids', '=', False)], order='sequence, id', limit=1)
         if str(first_stage_id.id) not in team_results.get('stage_id', []):
             return 0, 0, 0
         stage_result = team_results['stage_id'][str(first_stage_id.id)]
