@@ -8,6 +8,7 @@ import { Thread } from "@mail/core/common/thread";
 import { ThreadIcon } from "@mail/core/common/thread_icon";
 import { Composer } from "@mail/core/common/composer";
 import { ImStatus } from "@mail/core/common/im_status";
+import { showRealtimeTzDiff } from "@mail/utils/common/dates";
 
 import { _t } from "@web/core/l10n/translation";
 import { FileUploader } from "@web/views/fields/file_handler";
@@ -35,7 +36,37 @@ export class DiscussContent extends Component {
         this.root = useRef("root");
         this.state = useState({ jumpThreadPresent: 0 });
         useEffect(
-            () => this.actionPanelAutoOpenFn(),
+            () => {
+                this.actionPanelAutoOpenFn();
+                if (!this.thread || this.thread.channel_type !== "chat") {
+                    return;
+                }
+                const otherUserTz = this.thread.correspondent?.persona.tz;
+                const currentUserTz = this.store.self_partner?.tz;
+                if (otherUserTz && currentUserTz && otherUserTz !== currentUserTz) {
+                    const stopRealtimeTzDiff = showRealtimeTzDiff(
+                        currentUserTz,
+                        otherUserTz,
+                        ({ otherUserTime, otherUserDate }) => {
+                            Object.assign(this.state, {
+                                showUserTime: true,
+                                otherUserTime,
+                                otherUserDate,
+                                otherUserTz,
+                            });
+                        }
+                    );
+                    return () => {
+                        stopRealtimeTzDiff();
+                        Object.assign(this.state, {
+                            showUserTime: false,
+                            otherUserTime: null,
+                            otherUserDate: null,
+                            otherUserTz: null,
+                        });
+                    };
+                }
+            },
             () => [this.thread]
         );
     }
