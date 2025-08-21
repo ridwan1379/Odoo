@@ -1179,22 +1179,23 @@ class SaleOrderLine(models.Model):
                 else:
                     line.section_line_id = current_section_line
 
-    @api.depends('sequence', 'display_type', 'order_id')
+    @api.depends('order_id.order_line', 'order_id')
     def _compute_parent_id(self):
-        for _orders, lines in self.grouped('order_id').items():
-            current_section = None
-            current_subsection = None
-            for line in lines.sorted('sequence'):
-                if line.display_type == 'line_section':
-                    line.parent_id = None
-                    current_section = line
-                    current_subsection = None  # Reset subsection when entering a new section.
-                elif line.display_type == 'line_subsection':
-                    line.parent_id = current_section
-                    current_subsection = line
-                else:  # Product/Note lines
-                    # Link to the current subsection or fall back to the current section.
-                    line.parent_id = current_subsection or current_section
+        for line in self:
+            if not line.display_type:
+                parent_types = ['line_section', 'line_subsection']
+            elif line.display_type == 'line_subsection':
+                parent_types = ['line_section']
+            else:
+                parent_types = []
+
+            if parent_types:
+                qualified_lines = line.order_id.order_line.filtered(
+                    lambda l: l.display_type in parent_types and l.sequence < line.sequence,
+                )
+                line.parent_id = max(qualified_lines, key=lambda l: l.sequence, default=False)
+            else:
+                line.parent_id = False
 
     @api.depends('parent_id', 'display_type')
     def _compute_section_visibility_fields(self):

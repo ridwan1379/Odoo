@@ -11,7 +11,7 @@ import { ListRenderer } from "@web/views/list/list_renderer";
 const SHOW_ALL_ITEMS_TOOLTIP = _t("Some lines can be on the next page, display them to unlock actions on section.");
 const DISABLED_MOVE_DOWN_ITEM_TOOLTIP = _t("Some lines of the next section can be on the next page, display them to unlock the action.");
 
-const DISPLAY_TYPES = {
+export const DISPLAY_TYPES = {
     NOTE: "line_note",
     SECTION: "line_section",
     SUBSECTION: "line_subsection",
@@ -22,7 +22,7 @@ function getPreviousSectionRecords(list, record) {
     return sectionRecords;
 }
 
-function getSectionRecords(list, record, subSection) {
+export function getSectionRecords(list, record, subSection) {
     const { sectionRecords } = getRecordsUntilSection(list, record, true, subSection);
     return sectionRecords;
 }

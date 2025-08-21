@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+
+    <t
+        t-inherit="sale.ListRenderer.RecordRow"
+        t-inherit-mode="extension"
+    >
+        <xpath expr="//DropdownItem[@onSelected='() => this.toggleHideComposition(record)']" position="after">
+            <DropdownItem onSelected="() => this.toggleOptional(record)">
+                <i class="me-1 fa fa-fw fa-list"/><span t-out="isOptional ? 'Unset Optional' : 'Set Optional'"/>
+            </DropdownItem>
+        </xpath>
+    </t>
+
+</templates>
