@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Invoice xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2">
   <cbc:UBLVersionID>2.1</cbc:UBLVersionID>
   <cbc:CustomizationID>TR1.2</cbc:CustomizationID>
   <cbc:ProfileID>EARSIVFATURA</cbc:ProfileID>
@@ -27,7 +27,7 @@
   <cac:AccountingSupplierParty>
     <cac:Party>
       <cac:PartyIdentification>
-        <cbc:ID schemeID="VKN">3297552117</cbc:ID>
+        <cbc:ID schemeID="VKN">1234567801</cbc:ID>
       </cac:PartyIdentification>
       <cac:PartyName>
         <cbc:Name>company_1_data</cbc:Name>
@@ -43,15 +43,13 @@
         </cac:Country>
       </cac:PostalAddress>
       <cac:PartyTaxScheme>
-        <cbc:RegistrationName>company_1_data</cbc:RegistrationName>
-        <cbc:CompanyID>3297552117</cbc:CompanyID>
         <cac:TaxScheme>
           <cbc:Name>Ulus</cbc:Name>
         </cac:TaxScheme>
       </cac:PartyTaxScheme>
       <cac:PartyLegalEntity>
         <cbc:RegistrationName>company_1_data</cbc:RegistrationName>
-        <cbc:CompanyID>3297552117</cbc:CompanyID>
+        <cbc:CompanyID>1234567801</cbc:CompanyID>
       </cac:PartyLegalEntity>
       <cac:Contact>
         <cbc:ID>___ignore___</cbc:ID>
@@ -67,7 +65,7 @@
         <cbc:ID schemeID="TCKN">17291716060</cbc:ID>
       </cac:PartyIdentification>
       <cac:PartyName>
-        <cbc:Name>partner_1</cbc:Name>
+        <cbc:Name>earchive_partner</cbc:Name>
       </cac:PartyName>
       <cac:PostalAddress>
         <cbc:StreetName>Gökhane Sokak No:1</cbc:StreetName>
@@ -79,26 +77,19 @@
           <cbc:Name>Türkiye</cbc:Name>
         </cac:Country>
       </cac:PostalAddress>
-      <cac:PartyTaxScheme>
-        <cbc:RegistrationName>partner_1</cbc:RegistrationName>
-        <cbc:CompanyID>17291716060</cbc:CompanyID>
-        <cac:TaxScheme>
-          <cbc:Name>Ulus</cbc:Name>
-        </cac:TaxScheme>
-      </cac:PartyTaxScheme>
       <cac:PartyLegalEntity>
-        <cbc:RegistrationName>partner_1</cbc:RegistrationName>
+        <cbc:RegistrationName>earchive_partner</cbc:RegistrationName>
         <cbc:CompanyID>17291716060</cbc:CompanyID>
       </cac:PartyLegalEntity>
       <cac:Contact>
         <cbc:ID>___ignore___</cbc:ID>
-        <cbc:Name>partner_1</cbc:Name>
+        <cbc:Name>earchive_partner</cbc:Name>
         <cbc:Telephone>+90 509 876 54 32</cbc:Telephone>
         <cbc:ElectronicMail>info@tr_partner.com</cbc:ElectronicMail>
       </cac:Contact>
       <cac:Person>
-        <cbc:FirstName>partner_1</cbc:FirstName>
-        <cbc:FamilyName>​</cbc:FamilyName>
+        <cbc:FirstName>earchive_partner</cbc:FirstName>
+        <cbc:FamilyName>___ignore___</cbc:FamilyName>
       </cac:Person>
     </cac:Party>
   </cac:AccountingCustomerParty>
