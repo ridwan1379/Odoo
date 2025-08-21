@@ -1201,10 +1201,20 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
         Test the message_main_attachment heuristics with an emphasis on the XML/Octet/PDF types.
         -> we don't want XML nor Octet-Stream files to be set as message_main_attachment
         """
+<<<<<<< f0b80bd634c4a907a4df7d06d318572ccdeb2fca
         xml_attachment, octet_attachment, pdf_attachment = (
             [('List1', b'<xml>My xml attachment</xml>')],
             [('List2', b'\x00\x01My octet-stream attachment\x03\x04')],
             [('List3', b'%PDF My pdf attachment')])
+||||||| f89984514561a14d28d369dde2087ff9b78b6216
+        xml_attachment, octet_attachment, pdf_attachment = [('List1', b'My xml attachment')], \
+                                                           [('List2', b'My octet-stream attachment')], \
+                                                           [('List3', b'My pdf attachment')]
+=======
+        xml_attachment, octet_attachment, pdf_attachment = [('List1', b'<?xml version="1.0"?>My xml attachment<_/>')], \
+                                                           [('List2', b'My octet-stream attachment\20')], \
+                                                           [('List3', b'%PDF-1.0My pdf attachment')]
+>>>>>>> ea9746c5ef446551f8b5bd2064fc883c9b7200fb
 
         xml_attachment_data, octet_attachment_data, pdf_attachment_data = self.env['ir.attachment'].create(
             self._generate_attachments_data(3, 'mail.compose.message', 0)
@@ -1218,7 +1228,6 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
             'email_from': 'ignasse@example.com',
         })
         self.assertFalse(test_record.message_main_attachment_id)
-
         # test with xml attachment
         with self.mock_mail_gateway():
             test_record.message_post(
