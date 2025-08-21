@@ -329,8 +329,8 @@ msgstr "Nilvera bağlantısı başarısız oldu, API anahtarını kontrol edin."
 
 #. module: l10n_tr_nilvera
 #: model:ir.model.fields.selection,name:l10n_tr_nilvera.selection__res_partner__l10n_tr_nilvera_customer_status__not_checked
-msgid "Not Checked"
-msgstr "Kontrol Edilmedi"
+msgid "Not Verified"
+msgstr "Doğrulanmadı"
 
 #. module: l10n_tr_nilvera
 #: model:uom.uom,name:l10n_tr_nilvera.product_uom_bg
