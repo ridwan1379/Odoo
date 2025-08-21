@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+    <t t-name="account.OpenDecimalPrecisionButton">
+        <button type="button"
+            class="oe_link p-0 m-0 border-0 bg-transparent"
+            style="display: inline; font-weight: normal; white-space: nowrap; color: blue"
+            t-on-click="discardAndOpen">
+            <i class="fa fa-arrow-right text-muted me-1"></i>
+            Use Settings to allow for more precision on Product Prices
+        </button>
+    </t>
+</templates>
