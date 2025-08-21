@@ -262,6 +262,9 @@ export class LinkPlugin extends Plugin {
         split_element_block_overrides: this.handleSplitBlock.bind(this),
         insert_line_break_element_overrides: this.handleInsertLineBreak.bind(this),
         delete_image_overrides: this.deleteImageLink.bind(this),
+
+        /**Predicates */
+        unmergeable_node_predicates: (node) => node.tagName === "A",
     };
 
     setup() {

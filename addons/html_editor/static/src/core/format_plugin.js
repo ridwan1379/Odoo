@@ -603,6 +603,7 @@ export class FormatPlugin extends Plugin {
 
     shouldBeMergedWithPreviousSibling(node) {
         const isMergeable = (node) =>
+            !this.getResource("unmergeable_node_predicates").some((predicate) => predicate(node)) &&
             !this.getResource("unsplittable_node_predicates").some((predicate) => predicate(node));
         return (
             !isSelfClosingElement(node) &&
