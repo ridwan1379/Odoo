@@ -317,6 +317,7 @@ class ProjectCustomerPortal(CustomerPortal):
             'state': {'label': _('Status'), 'sequence': 40},
             'priority': {'label': _('Priority'), 'sequence': 60},
             'partner_id': {'label': _('Customer'), 'sequence': 70},
+            'parent_id': {'label': self.env._('Parent task'), 'sequence': 80},
         }
         if not project:
             values['project_id'] = {'label': _('Project'), 'sequence': 30}
