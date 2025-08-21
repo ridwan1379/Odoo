@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="html_builder.BuilderOverlayPanel">
+    <t t-if="props.withRow">
+        <BuilderRow label="props.label">
+            <button type="button" class="o-hb-btn btn btn-secondary fa w-100" t-att-class="props.icon + ' ' + props.class" t-on-click="openOverlay"></button>
+        </BuilderRow>
+    </t>
+    <t t-else="">
+        <button type="button" class="o-hb-btn btn btn-secondary fa w-100" t-att-class="props.icon" t-on-click="openOverlay"></button>
+    </t>
+    <div 
+        class="hb-overlay-panel position-fixed" 
+        t-att-style="'top: '+state.top+'px; height: calc(100% - '+state.top+'px);'" 
+        t-att-class="state.overlayVisible ? 'd-block' : 'd-none'" 
+        t-on-click="onBackdropClick" 
+        tabindex="-1" 
+        aria-label="Open"
+    >
+        <div class="hb-overlay-panel-top pb-3">
+            <div class="hb-overlay-panel-header d-flex align-items-center justify-content-between mb-2">
+                <div class="hb-overlay-panel-label d-flex flex-grow-1 align-items-center p-2">
+                    <div class="me-2 opacity-75 opacity-100-hover" t-on-click="closeOverlay" aria-label="Close" role="button">
+                        <i class="oi oi-chevron-left" role="presentation"/>
+                    </div>
+                    <t t-out="props.label"/>
+                </div>
+            </div>
+            <t t-slot="default"/>
+        </div>
+    </div>
+</t>
+
+</templates>

@@ -1,0 +1,28 @@
+.hb-overlay-panel {
+    width: $o-we-sidebar-width;
+    background: $o-we-bg-darker;
+    z-index: $zindex-offcanvas;
+
+    @keyframes fromLeft {
+        from {
+            transform: translateX(100%);
+        }
+    }
+    animation: fromLeft .2s ease-in-out;
+
+    .hb-overlay-panel-top {
+        background-color: $o-we-bg-lighter;
+        --o-hb-row-bg-color: #{$o-we-bg-lighter};
+        --o-snippets-tabs-accent-color: #{$primary};
+
+        .hb-overlay-panel-header {
+            @include o-position-sticky(0px);
+            z-index: 10;
+            background: linear-gradient(40deg, $o-we-bg-darker, $o-we-bg-light);
+        }
+
+        .hb-overlay-panel-label {
+            color: $o-we-fg-lighter;
+        }
+    }
+}
