@@ -46,6 +46,49 @@ test("avatar card preview with hr", async () => {
         user_id: userId,
     });
     env["m2x.avatar.user"].create({ user_id: userId });
+<<<<<<< f283e0c331a78036ed64c40dfdd68b1142fdf884
+||||||| cf849a18183cc15e7310d82d5d034b8a7b600c82
+    onRpc("res.users", "read", (request) => {
+        expect.step("user read");
+        expect(request.args[1]).toEqual([
+            "name",
+            "email",
+            "phone",
+            "im_status",
+            "share",
+            "partner_id",
+            "work_phone",
+            "work_email",
+            "work_location_id",
+            "work_location_type",
+            "job_title",
+            "department_id",
+            "employee_ids",
+        ]);
+    });
+=======
+    onRpc("/discuss/avatar_card", async (request) => {
+        expect.step("/discuss/avatar_card");
+        const args = Object.values((await request.json()).params);
+        expect(args[0]).toEqual(userId);
+        expect(args[1]).toEqual(false);
+        expect(args[2]).toEqual([
+            "name",
+            "email",
+            "phone",
+            "im_status",
+            "share",
+            "partner_id",
+            "work_phone",
+            "work_email",
+            "work_location_id",
+            "work_location_type",
+            "job_title",
+            "department_id",
+            "employee_ids",
+        ]);
+    });
+>>>>>>> f3b22db45524cbabe6f5702692e4de0b14488cde
     await mountView({
         type: "kanban",
         resModel: "m2x.avatar.user",
@@ -58,8 +101,18 @@ test("avatar card preview with hr", async () => {
         </kanban>`,
     });
     await contains(".o_m2o_avatar > img").click();
+<<<<<<< f283e0c331a78036ed64c40dfdd68b1142fdf884
     await mailContains(".o_avatar_card");
     await mailContains(".o_avatar_card span[data-tooltip='Work Location'] .fa-building-o");
+||||||| cf849a18183cc15e7310d82d5d034b8a7b600c82
+    expect.verifySteps(["user read"]);
+    expect(".o_avatar_card").toHaveCount(1);
+    expect(".o_avatar_card span[data-tooltip='Work Location'] .fa-building-o").toHaveCount(1);
+=======
+    expect.verifySteps(["/discuss/avatar_card"]);
+    expect(".o_avatar_card").toHaveCount(1);
+    expect(".o_avatar_card span[data-tooltip='Work Location'] .fa-building-o").toHaveCount(1);
+>>>>>>> f3b22db45524cbabe6f5702692e4de0b14488cde
     expect(queryAllTexts(".o_card_user_infos > *:not(.o_avatar_card_buttons)")).toEqual([
         "Mario",
         "Management",
