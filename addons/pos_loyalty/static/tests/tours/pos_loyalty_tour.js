@@ -607,6 +607,30 @@ registry.category("web_tour.tours").add("test_settle_dont_give_points_again", {
         ].flat(),
 });
 
+<<<<<<< bf32db1f6755aa11743cd753b483fb8409861791
+||||||| 7071c57e9b33faac9f493f1161fa18a01355ae7d
+registry.category("web_tour.tours").add("test_scan_loyalty_card_select_customer", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            scan_barcode("0444-e050-4548"),
+            ProductScreen.customerIsSelected("Test Partner"),
+        ].flat(),
+});
+
+=======
+registry.category("web_tour.tours").add("test_scan_loyalty_card_select_customer", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            scan_barcode("0444-e050-4548"),
+            ProductScreen.customerIsSelected("AABBCC Test Partner"),
+        ].flat(),
+});
+
+>>>>>>> f948bd3a82346a5eb98133a931b0c7a3f1f57bf1
 registry.category("web_tour.tours").add("test_refund_does_not_decrease_points", {
     steps: () =>
         [
