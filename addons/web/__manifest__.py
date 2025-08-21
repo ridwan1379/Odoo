@@ -126,6 +126,8 @@ This module provides the core of the Odoo Web Client.
 
             # Don't include dark mode files in light mode
             ('remove', 'web/static/src/**/*.dark.scss'),
+
+            'web/static/lib/lanczos/lanczos.js',
         ],
         'web.assets_backend_lazy': [
             ('include', 'web._assets_helpers'),
@@ -237,6 +239,8 @@ This module provides the core of the Odoo Web Client.
             'web/static/src/legacy/js/public/public_root.js',
             'web/static/src/legacy/js/public/public_root_instance.js',
             'web/static/src/legacy/js/public/public_widget.js',
+
+            'web/static/lib/lanczos/lanczos.js',
         ],
         'web.assets_frontend_lazy': [
             ('include', 'web.assets_frontend'),
@@ -454,6 +458,8 @@ This module provides the core of the Odoo Web Client.
             ('remove', 'web/static/src/public/database_manager.js'),
             ('remove', 'web/static/src/public/error_notifications.js'),
             'web/static/src/webclient/clickbot/clickbot.js',
+
+            'web/static/lib/lanczos/lanczos.js',
         ],
         # Unit test files
         'web.assets_unit_tests': [
@@ -504,6 +510,8 @@ This module provides the core of the Odoo Web Client.
             'web/static/tests/legacy/setup.js',
             'web/static/tests/legacy/utils.js',
             'web/static/src/webclient/clickbot/clickbot.js',
+
+            'web/static/lib/lanczos/lanczos.js',
         ],
         'web.qunit_suite_tests': [
             'web/static/tests/legacy/core/**/*.js',
