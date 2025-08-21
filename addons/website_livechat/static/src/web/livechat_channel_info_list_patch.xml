@@ -3,6 +3,15 @@
     <t t-name="website_livechat.LivechatChannelInfoList" t-inherit="im_livechat.LivechatChannelInfoList" t-inherit-mode="extension">
         <xpath expr="//t[@t-name='extra_infos']" position="inside">
             <t t-set="visitor" t-value="props.thread.livechat_visitor_id"/>
+            <div class="d-flex gap-3 pt-3">
+                <span title="Language" t-if="visitor?.lang_id">
+                    <i class="me-1 fa fa-comment-o" aria-label="Language"/>
+                    <t t-out="visitor.lang_id.name"/>
+                </span>
+                <span t-if="visitor?.country_id">
+                    <img class="o_country_flag" t-att-src="visitor.country_id.flagUrl" t-att-title="visitor.country_id.code or visitor.country_id.name" aria-label="Country"/>
+                </span>
+            </div>
             <div t-if="visitor?.history" class="d-flex flex-column bg-inherit gap-1">
                 <h3 class="pt-3">Recent page views</h3>
                 <div t-if="visitor.website_id">

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.DiscussContent" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o-mail-DiscussContent-threadAvatar')]" position="before">
+            <div t-if="thread.channel_type === 'livechat' and thread.correspondent" title="Avatar" class="me-2 d-flex justify-content-center">
+                <img class="rounded o-website_livechat-Visitor-avatar o_object_fit_cover" t-att-src="thread.correspondent.persona.avatarUrl" alt="Avatar"/>
+            </div>
+        </xpath>
+    </t>
+</templates>

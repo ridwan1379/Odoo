@@ -6,7 +6,7 @@ import { defineWebsiteLivechatModels } from "./website_livechat_test_helpers";
 describe.current.tags("desktop");
 defineWebsiteLivechatModels();
 
-test("shows recent page views", async () => {
+test("shows language, country and recent page views", async () => {
     const pyEnv = await startServer();
     const country_id = pyEnv["res.country"].create({ code: "BE" });
     const lang_id = pyEnv["res.lang"].create({ name: "English" });
@@ -29,6 +29,9 @@ test("shows recent page views", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await contains("span[title='Language']", { text: "English" });
+    const [country] = pyEnv["res.country"].search_read([["id", "=", country_id]]);
+    await contains(`.o_country_flag[data-src*='/country_flags/${country.code.toLowerCase()}.png']`);
     await contains("h3", { text: "Recent page views" });
     await contains("div > span", { text: "General website" });
     await contains("span", { text: "Home → Contact" });
