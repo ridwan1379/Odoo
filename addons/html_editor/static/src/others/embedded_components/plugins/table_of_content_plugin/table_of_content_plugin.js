@@ -49,6 +49,7 @@ export class TableOfContentPlugin extends Plugin {
     insertTableOfContent() {
         const tableOfContentBlueprint = renderToElement("html_editor.TableOfContentBlueprint");
         this.dependencies.dom.insert(tableOfContentBlueprint);
+        this.dispatchTo("editable_firstChild_handlers", tableOfContentBlueprint);
         this.dependencies.history.addStep();
     }
 

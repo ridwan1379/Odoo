@@ -39,6 +39,16 @@ export class BaseContainerPlugin extends Plugin {
         // because a `div` may only have the baseContainer identity if it does not
         // already have another incompatible identity given by another plugin.
         normalize_handlers: withSequence(Infinity, this.normalizeDivBaseContainers.bind(this)),
+        editable_firstChild_handlers: (node) => {
+            // If the first child of editable is contenteditable false element
+            // a chromium bug prevents selecting the container.
+            // Add a baseContainer above it so it's no longer the first child.
+            if (this.editable.firstChild === node) {
+                const firstBaseContainer = this.createBaseContainer();
+                firstBaseContainer.append(this.document.createElement("br"));
+                node.before(firstBaseContainer);
+            }
+        },
         unsplittable_node_predicates: (node) => {
             if (node.nodeName !== "DIV") {
                 return false;
