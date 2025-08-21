@@ -128,3 +128,25 @@ class HrEmployee(models.Model):
             domain += [('department_ids', '=', False)]
 
         return self.env['hr.leave.mandatory.day'].search(domain)
+
+    def _get_batch_mandatory_days(self, start_date, end_date):
+        domain = [
+            ('start_date', '<=', end_date),
+            ('end_date', '>=', start_date),
+            ('company_id', 'in', self.env.companies.ids),
+            '|',
+            ('resource_calendar_id', '=', False),
+            ('resource_calendar_id', '=', self.resource_calendar_id.id),
+        ]
+
+        if self.department_id:
+            department_ids = self.department_id.ids
+            domain += [
+                '|',
+                ('department_ids', '=', False),
+                ('department_ids', 'parent_of', department_ids),
+            ]
+        else:
+            domain += [('department_ids', '=', False)]
+
+        return self.env['hr.leave.mandatory.day'].search(domain)
