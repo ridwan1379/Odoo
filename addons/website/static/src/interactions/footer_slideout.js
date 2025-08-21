@@ -13,7 +13,7 @@ export class FooterSlideout extends Interaction {
     };
 
     setup() {
-        this.slideoutEffect = this.el.querySelector(":scope > main").offsetHeight >= window.innerHeight;
+        this.slideoutEffect = this.el.querySelector(":scope > main").offsetHeight >= 0;
     }
 
     start() {
