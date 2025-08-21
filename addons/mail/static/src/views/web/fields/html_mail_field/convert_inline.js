@@ -1162,23 +1162,23 @@ export function formatTables(element) {
         tbody.append(...contents);
     }
     // Children will only take 100% height if the parent has a height property.
-    for (const node of [...element.querySelectorAll("*")].filter(
-        (n) =>
-            n.style &&
-            n.style.getPropertyValue("height") === "100%" &&
-            (!n.parentElement.style.getPropertyValue("height") ||
-                n.parentElement.style.getPropertyValue("height").includes("%"))
-    )) {
-        let parent = node.parentElement;
-        let height = parent.style.getPropertyValue("height");
-        while (parent && height && height.includes("%")) {
-            parent = parent.parentElement;
-            height = parent.style.getPropertyValue("height");
-        }
-        if (parent) {
-            parent.style.setProperty("height", parent.getBoundingClientRect().height);
-        }
-    }
+    // for (const node of [...element.querySelectorAll("*")].filter(
+    //     (n) =>
+    //         n.style &&
+    //         n.style.getPropertyValue("height") === "100%" &&
+    //         (!n.parentElement.style.getPropertyValue("height") ||
+    //             n.parentElement.style.getPropertyValue("height").includes("%"))
+    // )) {
+    //     let parent = node.parentElement;
+    //     let height = parent.style.getPropertyValue("height");
+    //     while (parent && height && height.includes("%")) {
+    //         parent = parent.parentElement;
+    //         height = parent.style.getPropertyValue("height");
+    //     }
+    //     if (parent) {
+    //         parent.style.setProperty("height", parent.getBoundingClientRect().height);
+    //     }
+    // }
     // Align self and justify content don't work on table cells.
     for (const cell of element.querySelectorAll("td")) {
         const alignSelf = cell.style.alignSelf;
